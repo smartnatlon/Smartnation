@@ -1,0 +1,1744 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SmartNation</title>
+  <style>
+    :root{
+      --blue:#3d4fb1;
+      --blue-dark:#3141a4;
+      --line:#e8e8e8;
+      --text:#4c4c4c;
+      --muted:#9aa0a6;
+      --soft:#f7f9fc;
+      --shadow:0 8px 24px rgba(0,0,0,.16);
+      --shadow-soft:0 4px 10px rgba(0,0,0,.10);
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%}
+    body{
+      margin:0;
+      font-family: Arial, Helvetica, sans-serif;
+      background: linear-gradient(#d9edf7 0 9%, #ffffff 9% 91%, #d9edf7 91% 100%);
+      color:var(--text);
+    }
+    .topbar, .footerbar{
+      background: linear-gradient(180deg, var(--blue) 0%, var(--blue-dark) 100%);
+      color:#fff;
+      position:relative;
+      overflow:hidden;
+    }
+    .topbar::before, .footerbar::before{
+      content:"";
+      position:absolute; inset:0;
+      background-image:
+        radial-gradient(circle at 10% 50%, rgba(255,255,255,.08) 0 1px, transparent 1px),
+        radial-gradient(circle at 35% 70%, rgba(255,255,255,.06) 0 1px, transparent 1px),
+        radial-gradient(circle at 72% 40%, rgba(255,255,255,.05) 0 1px, transparent 1px),
+        linear-gradient(transparent, transparent);
+      opacity:.9;
+      pointer-events:none;
+    }
+    .topbar{
+      height:40px;
+      display:flex;
+      align-items:center;
+      padding:0 16px;
+      font-size:12px;
+    }
+    .topbar .inner, .footerbar .inner{
+      position:relative;
+      z-index:1;
+      width:100%;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:12px;
+    }
+    .brand-mini{
+      display:flex; align-items:center; gap:12px;
+      font-weight:700;
+    }
+    .brand-box{
+      display:inline-flex;
+      align-items:center; justify-content:center;
+      width:60px; height:24px;
+      border:2px solid rgba(255,255,255,.9);
+      border-radius:3px;
+      font-size:10px;
+      letter-spacing:.6px;
+      line-height:1;
+      text-align:center;
+      background:rgba(255,255,255,.06);
+    }
+    .top-right{display:flex; align-items:center; gap:30px; font-weight:700;}
+    .top-right span{opacity:.95}
+
+    .container{max-width:1120px; margin:0 auto; padding:12px 16px 26px;}
+    .breadcrumb{
+      color:#b1b1b1;
+      font-size:12px;
+      margin:4px 0 12px 2px;
+    }
+    .breadcrumb b{color:#9da2a9; font-weight:700}
+
+    .card{
+      background:#fff;
+      border:1px solid #dcdcdc;
+      border-radius:3px;
+      box-shadow:var(--shadow);
+      min-height:398px;
+      display:grid;
+      grid-template-columns:124px 1fr 136px;
+      overflow:hidden;
+    }
+    .left-panel{
+      border-right:1px solid #efefef;
+      background:#fff;
+      padding-top:6px;
+    }
+    .left-title{
+      text-align:center;
+      padding:18px 10px 10px;
+      color:#404040;
+    }
+    .left-title .big{font-size:23px; letter-spacing:.5px; margin-bottom:8px;}
+    .left-title .status{font-size:12px; color:#b8c58e; font-weight:700;}
+    .left-nav{
+      margin-top:18px;
+      background:#eaf0f5;
+      height:40px;
+      display:flex; align-items:center;
+      padding-left:15px;
+      font-size:12px;
+      color:#54606c;
+      border-top:1px solid #dbe2e8;
+      border-bottom:1px solid #dbe2e8;
+    }
+
+    .main{
+      padding:12px 16px 8px;
+      position:relative;
+    }
+    .main-top{
+      display:flex; justify-content:space-between; align-items:center;
+      font-size:12px;
+      margin-bottom:18px;
+      color:#878787;
+      min-height:24px;
+    }
+    .timer{display:flex; align-items:center; gap:6px; font-size:12px; color:#97a15f;}
+    .timer .clock{
+      width:13px; height:13px; border-radius:50%; border:2px solid #c5cf95; position:relative; display:inline-block;
+    }
+    .timer .clock:before{content:""; position:absolute; width:1px; height:4px; background:#c5cf95; left:5px; top:1px;}
+    .timer .clock:after{content:""; position:absolute; width:4px; height:1px; background:#c5cf95; left:5px; top:6px;}
+    .user{font-size:12px; color:#4e4e4e; font-weight:700; margin-right:58px;}
+    .go-btn{
+      position:absolute; right:0; top:9px;
+      width:24px; height:24px; background:#9aa8b8; color:white;
+      display:flex; align-items:center; justify-content:center;
+      font-size:18px; border-radius:1px;
+    }
+    .question-row{
+      display:grid;
+      grid-template-columns:54px 1fr;
+      gap:10px;
+      align-items:start;
+      margin-top:6px;
+    }
+    .label{font-size:12px; color:#787878; padding-top:3px;}
+    .qtext{font-size:13px; color:#5f5f5f; line-height:1.45; padding-top:2px;}
+    .variants{
+      margin-top:22px;
+      border-top:1px solid #f0f0f0;
+    }
+    .variant{
+      display:grid;
+      grid-template-columns:32px 1fr;
+      align-items:center;
+      min-height:30px;
+      border-bottom:1px solid #f0f0f0;
+    }
+    .variant .letter{
+      width:32px; height:100%;
+      background:#dce7f0;
+      color:#484848;
+      font-weight:700;
+      display:flex; align-items:center; justify-content:center;
+      font-size:12px;
+    }
+    .variant .text{
+      padding-left:14px; font-size:12px; color:#676767;
+    }
+    .variant.selected .letter{background:#c6d8ea;}
+    .variant.selected .text{background:#f6f9fc;}
+
+    .bottom-nav{
+      position:absolute; left:0; right:0; bottom:10px;
+      display:flex; align-items:center; justify-content:center; gap:38px;
+      color:#7b7b7b;
+    }
+    .btn{
+      border:none; outline:none; cursor:pointer;
+      background:linear-gradient(180deg, #5f8fd5 0%, #4d77c1 100%);
+      color:#fff; font-size:12px; line-height:1.1;
+      padding:10px 14px; border-radius:3px; box-shadow:0 1px 0 rgba(0,0,0,.15);
+      min-width:84px;
+    }
+    .btn:active{transform:translateY(1px)}
+    .btn.secondary{background:#eaeff7; color:#7e7e7e}
+    .page-count-wrapper{
+      position:relative;
+      min-width:64px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .page-count{
+      font-size:14px; color:#646464; min-width:64px; text-align:center;
+      cursor:grab;
+      user-select:none;
+      transition:color 0.2s;
+      position:relative;
+      z-index:2;
+    }
+    .page-count:active{cursor:grabbing;}
+    /* green square hidden behind page-count */
+    .green-square{
+      position:absolute;
+      width:52px; height:30px;
+      background:#4caf50;
+      border-radius:4px;
+      top:50%; left:50%;
+      transform:translate(-50%,-50%);
+      z-index:1;
+      cursor:pointer;
+      transition:opacity 0.3s;
+      opacity:0;
+      pointer-events:none;
+    }
+    .green-square.visible{
+      opacity:1;
+      pointer-events:all;
+    }
+    .chev{font-size:24px; color:#c8c8c8; user-select:none;}
+
+    .right-panel{
+      border-left:1px solid #efefef;
+      padding:10px 8px 10px 12px;
+      background:#fff;
+    }
+    .mini-list{font-size:10px; color:#a8a8a8; line-height:1.7; margin-top:4px;}
+    .mini-list .row{display:flex; align-items:center; gap:6px; white-space:nowrap;}
+    .mini-list .num{width:12px; text-align:right;}
+    .mini-list .ans{letter-spacing:5px; font-weight:700; color:#c1c1c1;}
+    .mini-list .active{background:#e9f0f8; color:#6e6e6e;}
+    .mini-list .active .ans{color:#9ca2ad;}
+
+    .footerbar{
+      height:98px;
+      margin-top:28px;
+      display:flex;
+      align-items:center;
+      padding:0 10px;
+      font-size:12px;
+    }
+    .footer-left{display:flex; align-items:center; gap:20px;}
+    .footer-links{display:flex; align-items:center; gap:18px; font-weight:700; color:#f2f2f2;}
+    .footer-links a{color:#f2f2f2; text-decoration:none;}
+    .socials{display:flex; align-items:center; gap:10px; margin-top:10px;}
+    .social{
+      width:18px; height:18px; border:2px solid rgba(255,255,255,.85);
+      border-radius:3px; opacity:.9;
+    }
+    .copyright{text-align:right; color:#f3f3f3; font-size:12px; line-height:1.45;}
+    .footer-logo{margin-bottom:8px;}
+
+    .mapbg{
+      position:absolute; inset:0; opacity:.2; pointer-events:none;
+      background:
+        radial-gradient(circle at 10% 80%, rgba(255,255,255,.22) 0 10px, transparent 11px),
+        radial-gradient(circle at 35% 55%, rgba(255,255,255,.08) 0 18px, transparent 19px),
+        radial-gradient(circle at 60% 48%, rgba(255,255,255,.08) 0 18px, transparent 19px),
+        radial-gradient(circle at 82% 65%, rgba(255,255,255,.08) 0 14px, transparent 15px);
+      mix-blend-mode:screen;
+    }
+
+    /* Modal */
+    .modal-backdrop{
+      position:fixed; inset:0; background:rgba(0,0,0,.36);
+      display:none; align-items:center; justify-content:center; padding:20px; z-index:20;
+    }
+    .modal{
+      width:min(760px, 96vw); max-height:86vh; overflow:auto;
+      background:#fff; border-radius:10px; box-shadow:var(--shadow);
+      padding:22px 22px 18px;
+    }
+    .modal h2{margin:0 0 10px; font-size:22px; color:#2d2d2d;}
+    .modal p{margin:0 0 10px; line-height:1.6; color:#555;}
+    .modal .close{
+      float:right; border:none; background:#eef3fb; cursor:pointer;
+      border-radius:8px; padding:8px 12px; font-weight:700;
+    }
+    .feedback-form{display:grid; gap:10px; margin-top:14px;}
+    .feedback-form input,.feedback-form textarea{
+      width:100%; border:1px solid #d7dce5; border-radius:8px; padding:10px 12px; font:inherit;
+    }
+    .feedback-form textarea{min-height:120px; resize:vertical;}
+    .feedback-form button{
+      justify-self:start; background:var(--blue); color:#fff; border:none; border-radius:8px;
+      padding:10px 16px; font-weight:700;
+    }
+
+    /* =================== MATH PAGE =================== */
+    #mathPage{
+      display:none;
+      min-height:100vh;
+      background: linear-gradient(#d9edf7 0 9%, #ffffff 9% 91%, #d9edf7 91% 100%);
+    }
+    #mathPage .container{max-width:900px; margin:0 auto; padding:14px 16px 30px;}
+    .math-header{
+      display:flex; align-items:center; justify-content:space-between;
+      margin-bottom:16px; flex-wrap:wrap; gap:10px;
+    }
+    .math-title{font-size:18px; font-weight:700; color:#333;}
+    .back-btn{
+      border:none; outline:none; cursor:pointer;
+      background:linear-gradient(180deg,#5f8fd5,#4d77c1);
+      color:#fff; font-size:13px; padding:8px 18px;
+      border-radius:5px; font-weight:700;
+      display:flex; align-items:center; gap:6px;
+    }
+    .back-btn:hover{opacity:.9;}
+    .search-box{
+      width:100%; padding:10px 14px;
+      border:1.5px solid #c8d4e8; border-radius:7px;
+      font-size:14px; font-family:inherit; outline:none;
+      margin-bottom:16px;
+      transition:border-color 0.2s;
+    }
+    .search-box:focus{border-color:#4d77c1;}
+    .search-count{font-size:12px; color:#999; margin-bottom:10px; margin-top:-10px;}
+    .math-q-list{display:flex; flex-direction:column; gap:10px;}
+    .math-q-card{
+      background:#fff;
+      border:1px solid #e0e6f0;
+      border-radius:8px;
+      padding:14px 16px;
+      box-shadow:0 2px 6px rgba(0,0,0,.06);
+    }
+    .math-q-num{font-size:11px; color:#9aa8c8; font-weight:700; margin-bottom:4px;}
+    .math-q-text{font-size:14px; color:#333; font-weight:600; margin-bottom:10px; line-height:1.4;}
+    .math-opts{display:flex; flex-direction:column; gap:4px;}
+    .math-opt{
+      font-size:13px; color:#555; padding:4px 8px;
+      border-radius:4px; display:flex; gap:8px;
+    }
+    .math-opt .opt-letter{font-weight:700; color:#4d77c1; min-width:20px;}
+    .no-results{text-align:center; color:#aaa; padding:40px 0; font-size:15px;}
+
+    @media (max-width: 980px){
+      .card{grid-template-columns:112px 1fr 122px;}
+      .user{margin-right:42px;}
+    }
+    @media (max-width: 760px){
+      .card{grid-template-columns:1fr;}
+      .left-panel,.right-panel{display:none;}
+      .main{min-height:420px; padding-bottom:90px;}
+      .top-right{gap:12px; font-size:11px;}
+      .footerbar{height:auto; padding:14px 10px;}
+      .footerbar .inner{flex-direction:column; align-items:flex-start; gap:10px;}
+      .copyright{text-align:left;}
+      .bottom-nav{gap:16px;}
+    }
+  </style>
+</head>
+<body>
+
+<!-- ========== MAIN TEST PAGE ========== -->
+<div id="testPage">
+  <div class="topbar">
+    <div class="inner">
+      <div class="brand-mini">
+        <div class="brand-box">SmartNation<br>COLLEGE</div>
+        <div>
+          <div style="font-size:12px; font-weight:700">+7 747 339 72 22</div>
+          <div style="font-size:9px; opacity:.9">Ежедневно с 9:00 до 21:00</div>
+        </div>
+      </div>
+      <div class="top-right">
+        <span>📍 ТУРКЕСТАНСКАЯ ОБЛ...</span>
+        <span>🌐 РУССКИЙ</span>
+        <span>☰ МЕНЮ</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="breadcrumb">Главная &nbsp;&gt;&nbsp; <b>Тестирование</b></div>
+
+    <div class="card">
+      <div class="left-panel">
+        <div class="left-title">
+          <div class="big">ТЕСТ</div>
+          <div class="status">АКТИВЕН</div>
+        </div>
+        <div class="left-nav">МАТЕМАТИКА</div>
+      </div>
+
+      <div class="main">
+        <div class="main-top">
+          <div class="timer"><span class="clock"></span><span id="timer">0:29:58</span></div>
+          <div class="user">
+            <input
+              type="text"
+              id="userName"
+              placeholder="Введите имя"
+              value="Ерали"
+              style="
+                border:none;
+                background:transparent;
+                font-size:12px;
+                font-weight:700;
+                color:#4e4e4e;
+                outline:none;
+                width:220px;
+                text-align:center;
+              "
+            >
+          </div>
+          <div class="go-btn">→</div>
+        </div>
+
+        <div class="question-row">
+          <div class="label">Вопрос:</div>
+          <div class="qtext" id="questionText">Укажите слово с ударением на втором слоге.</div>
+        </div>
+
+        <div class="question-row" style="margin-top:18px;">
+          <div class="label">Варианты:</div>
+          <div class="variants" id="variants"></div>
+        </div>
+
+        <div class="bottom-nav">
+          <div class="chev">‹</div>
+          <button class="btn secondary" id="prevBtn">Предыдущий<br>вопрос</button>
+
+          <div class="page-count-wrapper">
+            <!-- Green square behind, revealed when label is dragged away -->
+            <div class="green-square" id="greenSquare" title="Открыть тест по математике"></div>
+            <!-- Draggable page count label -->
+            <div class="page-count" id="pageCount">1 / 10</div>
+          </div>
+
+          <button class="btn" id="nextBtn">Следующий<br>вопрос</button>
+          <div class="chev">›</div>
+        </div>
+      </div>
+
+      <div class="right-panel">
+        <div class="mini-list" id="rightList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="footerbar">
+    <div class="mapbg"></div>
+    <div class="inner">
+      <div>
+        <div class="footer-logo brand-box" style="width:64px;height:28px;font-size:9px">SmartNation<br>COLLEGE</div>
+        <div class="footer-links" style="margin-top:8px; font-size:12px;">
+          <a href="#" id="openInstructions">ИНСТРУКЦИИ</a>
+          <a href="#" id="openFeedback">ОБРАТНАЯ СВЯЗЬ</a>
+          <a href="#">ТУРКЕСТАНСКАЯ ОБЛАСТЬ</a>
+          <span>📍</span>
+        </div>
+        <div class="socials">
+          <div class="social"></div>
+          <div class="social"></div>
+          <div class="social" style="border-radius:50%"></div>
+        </div>
+      </div>
+      <div class="copyright">
+        <div>ТОО «InCraft»</div>
+        <div>Тел: +7 727 339 72 22<br>+7 747 339 72 22</div>
+        <div style="margin-top:10px; opacity:.95">© 2020 College - SmartNation. Все права защищены.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal" id="modalBox">
+      <button class="close" id="closeModal">Закрыть</button>
+      <div id="modalContent"></div>
+    </div>
+  </div>
+</div><!-- end #testPage -->
+
+
+<!-- ========== MATH QUESTIONS PAGE ========== -->
+<div id="mathPage">
+  <div class="topbar">
+    <div class="inner">
+      <div class="brand-mini">
+        <div class="brand-box">SmartNation<br>COLLEGE</div>
+        <div>
+          <div style="font-size:12px; font-weight:700">+7 747 339 72 22</div>
+          <div style="font-size:9px; opacity:.9">Ежедневно с 9:00 до 21:00</div>
+        </div>
+      </div>
+      <div class="top-right">
+        <span>📍 ТУРКЕСТАНСКАЯ ОБЛ...</span>
+        <span>🌐 РУССКИЙ</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="container">
+    <div class="math-header">
+      <div class="math-title">📐 Математика — Емтихан (1 курс)</div>
+      <button class="back-btn" id="backBtn">← Назад</button>
+    </div>
+
+    <input type="search" class="search-box" id="mathSearch" placeholder="🔍 Поиск по вопросам...">
+    <div class="search-count" id="searchCount"></div>
+
+    <div class="math-q-list" id="mathQList"></div>
+  </div>
+</div><!-- end #mathPage -->
+
+
+<script>
+// ============ MATH QUESTIONS DATA ============
+const historyQuestions = 
+[{"num": 1, "text": "Серпімділік күші дегеніміз не?", "options": ["Денелердің деформация кезінде пайда болатын және деформациялану кезіндегі дене бөлшектерінің орын алмасу бағытына қарсы бағытталған күш", "", "", "", ""]}, {"num": 2, "text": "Серпімділік күшінің формуласын көрсетіңіз.", "options": ["F=-kx", "", "", "", ""]}, {"num": 3, "text": "Серіппенің қатандылық (қатандық. коэффициенті дегеніміз не?", "options": ["Серпімділік күшінің серіппе ұзындығына қатынасы", "", "", "", ""]}, {"num": 4, "text": "Дене жердің жасанды серігі болу үшін оған берілетін жылдамдық", "options": ["≈8 км/с", "", "", "", ""]}, {"num": 5, "text": "Серпімділік күшінің түрлерін көрсет", "options": ["серпімді, пластикалық", "", "", "", ""]}, {"num": 6, "text": "Дене салмақсыздық жағдайда дене қандай күштің әсерінен қозғалады", "options": ["Тек ауырлық күшінің", "", "", "", ""]}, {"num": 7, "text": "Бірқалыпты қозғалатын автомобидьдің салмағы дөңес көпірдің ең жоғары нүктесінде…", "options": ["азаяды", "", "", "", ""]}, {"num": 8, "text": "Массасы 200 г дененің тыныштық салмағы.", "options": ["2 Н", "", "", "", ""]}, {"num": 9, "text": "10 кг темір шегелер таразыда темірден жасалған гірлермен теңестірілген.Таразыны осы қалпында судың бетіне салсақ", "options": ["Тепе-теңдік сақталады", "", "", "", ""]}, {"num": 10, "text": "Адамның тыныштықтағы салмағы 900 Н.0,5 м/с жылдамдықпен бірқалыпты төмен қарай қозғалып келе жатқан эскалатор сатысындағы серіппелі таразыда тұрған адамның салмағы", "options": ["900 Н", "", "", "", ""]}, {"num": 11, "text": "Егер денеге түсірілген күштердің қосындысы 0-ге тең болса, дененің үдеуі нешеге тең болады?", "options": ["0", "", "", "", ""]}, {"num": 12, "text": "Қай ғалым инерция заңын тұжырымдаған?", "options": ["Ньютон", "", "", "", ""]}, {"num": 13, "text": "Ньютон механикасының үш заңы қай анықтамалық жүйелерде орындалады?", "options": ["Тек инерциялық жүйелерде", "", "", "", ""]}, {"num": 14, "text": "Инерциялық емес санақ жүйесінде инерция заңы:", "options": ["Орындалмайды", "", "", "", ""]}, {"num": 15, "text": "Ньютонның бірінші заңының формуласы қандай?", "options": ["Ньютонның бірінші заңының формуласы жоқ", "", "", "", ""]}, {"num": 16, "text": "Абсолют қатты дене дегеніміз....?", "options": ["қандай күш әсер етседе, дене бөліктерінің арақашықтығы өзгермей тұрақты болып қалатын дене.", "", "", "", ""]}, {"num": 17, "text": "Инерция моменті дегеніміз...?", "options": ["массаның дене қозғалып бара жатқан шеңбер радиусының квадратына көбейтіндісіне тең шама", "", "", "", ""]}, {"num": 18, "text": "Инерция моментінің формуласы...?", "options": ["I=mR2", "", "", "", ""]}, {"num": 19, "text": "Инерция моментінің өлшем бірлігі?", "options": ["[I]=1кг•м2", "", "", "", ""]}, {"num": 20, "text": "Штейнер теоремасы дегеніміз..?", "options": ["Дененің кез келген өске қатысты инерция моменті өске параллель болатын, масса центрі арқылы өтетін өске қатысты инерция моменті мен дененің массасының өстерінің арақашықтығының квадратына көбейтіндісінің қосындысына тең болады.", "", "", "", ""]}, {"num": 21, "text": "Энергия дегеніміз не?", "options": ["материя қозғалысының әртүрлі формасының жалпы өлшеуіші", "", "", "", ""]}, {"num": 22, "text": "Кинетикалық энергия дегеніміз не?", "options": ["масса мен жылдамдықтың квадратының 2-ге бөлгенге тең", "", "", "", ""]}, {"num": 23, "text": "Кинетикалық энергияның формуласы?", "options": ["Ek=mV2/2", "", "", "", ""]}, {"num": 24, "text": "Кинетикалық дене тасымалдана ма?", "options": ["тасымалданады", "", "", "", ""]}, {"num": 25, "text": "Қандай жағдайда күш пен үйкелістің мәні бірдей болады?", "options": ["Егер зат тұрақты жылдамжықпен козғалса", "", "", "", ""]}, {"num": 26, "text": "Қандай күштер магниттік деп аталады?", "options": ["Ампер күші", "", "", "", ""]}, {"num": 27, "text": "Ішкі күштер әрекетіне не жатады?", "options": ["Жанартаудың атқылауы", "", "", "", ""]}, {"num": 28, "text": "Волейбол добының камерасына ауаны біртіндеп жіберсек, ондағы ... .", "options": ["қысым артады", "", "", "", ""]}, {"num": 29, "text": "Сыртқы күштер рельефке қалай әсер етеді?", "options": ["жақсы", "", "", "", ""]}, {"num": 30, "text": "Күш қандай шама?", "options": ["Физикалық", "", "", "", ""]}, {"num": 31, "text": "Күшті өлшейтін аспап", "options": ["Динаметр", "", "", "", ""]}, {"num": 32, "text": "Лоренц күші қандай түрге жатады?", "options": ["Магниттік", "", "", "", ""]}, {"num": 33, "text": "Айналмалы қозғалысының теңдеуі", "options": ["a=f(t)", "", "", "", ""]}, {"num": 35, "text": "Айнымалы токтың қуаты тек ток күшімен кернеуге ғана емес, сонымен қатар олардың...", "options": ["тербеліс фазаларының айырымына да тәуелді", "", "", "", ""]}, {"num": 36, "text": "Айнымалы қозғалыс", "options": ["Айналмалы қозғалыс кезінде қатты денелердің барлық нүктелері шеңбер бойымен қозғалады", "", "", "", ""]}, {"num": 37, "text": "Үдеудің өлшем бірлігі", "options": ["m/c2", "", "", "", ""]}, {"num": 38, "text": "Потенциалдық энергия дегеніміз...?", "options": ["денелердің өзара әрекет энергиясы", "", "", "", ""]}, {"num": 39, "text": "Потенциалдық энергияның жалпы ережесі?", "options": ["массамен еркін түсу үдеуінің және биіктігінің көбейтіндісіне тең шама", "", "", "", ""]}, {"num": 40, "text": "Потенциалдық энергияның формуласы?", "options": ["En=mgh", "", "", "", ""]}, {"num": 41, "text": "Потенциалдық энергияның өлшем бірілігі?", "options": ["м/с2", "", "", "", ""]}, {"num": 42, "text": "Энергияның сақталу заңы дегеніміз..?", "options": ["табиғаттағы кез келген материялық тұйық жүйеде өтетін барлық процестер кезінде сол жүйе энергиясының сақталатынын тұжырымдайтын жалпы заң.", "", "", "", ""]}, {"num": 43, "text": "Дененің еркін түсу үдеуі дегеніміз не?", "options": ["Денелердің ауасыз кеңістіктегі ауырлык кушінін әсерінен болатын", "", "", "", ""]}, {"num": 44, "text": "Дененің еркін түсу үдеуі дегеніміз не?", "options": ["Еркін материялық нүктенің ауырлық күші әсерінен алатын үдеуі", "", "", "", ""]}, {"num": 45, "text": "Еркін түсу үдеуі қандай әріппен белгіленеді?", "options": ["g", "", "", "", ""]}, {"num": 46, "text": "Денелердің ауасыз кеңістікте құлауын алғаш бақылаған ғалым:", "options": ["И.Ньютон", "", "", "", ""]}, {"num": 47, "text": "Еркін түсу үдеуінің бағыты:", "options": ["төмен қарай", "", "", "", ""]}, {"num": 48, "text": "Ең алғаш денелердің еркін түсуі туралы  тұжырымды Аристотельден кейін кім жасады?", "options": ["Г.Галилей", "", "", "", ""]}, {"num": 49, "text": "Г.Галилей бұл тұжырымы бойынша ол қандай шешімге келді және қандай нәтежие алды?", "options": ["диаметрлері бірдей, ауыр және жеңіл шарларды бір мезгілде тастап, олардың мұнара табанына шамамен бір уақытта келіп түсетініне көз жеткізе отырып ,ауасыз кеңістікте барлық денелер бірдей уақытта түседі деп үйғарды.", "", "", "", ""]}, {"num": 50, "text": "Жер полюстерінде еркін түсу үдеуі нешеге тең?", "options": ["9,83 м/с2", "", "", "", ""]}, {"num": 51, "text": "Әрекет әрқашан тең және қарама-қарсы реакцияға ие болады. Ньютон қай заңы?", "options": ["Екінші", "", "", "", ""]}, {"num": 52, "text": "Нютонның екінші заңы қандай?", "options": ["Денеге тусірілген күштің импульстің өзгеру жылдамдылығына тең", "", "", "", ""]}, {"num": 53, "text": "Бірінші ғарыцштық жылдамдықтың өрнегі (Rж - Жер радиусы)", "options": ["υ =", "", "", "", ""]}, {"num": 54, "text": "«Кімде-кім тасқа саусағын басса, оның саусағын да тас басады». Оның мысалы бойынша И.Ньютон қай заңы  растайды?", "options": ["Бірінші заңы", "", "", "", ""]}, {"num": 55, "text": "Дененің потенциалдық энергиясы дегеніміз...", "options": ["серпінді деформацияланған дененің энергиясы.", "", "", "", ""]}, {"num": 56, "text": "Үдеудің бірлігі?", "options": ["м/с2", "", "", "", ""]}, {"num": 57, "text": "Керілген арқанның үстімен жүріп келе жатқан гимнаст көрермендерді ықыласқа бөледі. Ал егер арқанның үстімен иығына иінағашқа ілінген шелектегі суды алып өтсе тіпті керемет. Арқанның үстінде", "options": ["тепе-теңдікті сақтау иінағашпен шелектегі суды алып өткенде жеңілірек", "", "", "", ""]}, {"num": 58, "text": "Жол дегеніміз не, өлшем бірлігі?", "options": ["троектория бойымен дене жүріп өткен қашықтық,(L)", "", "", "", ""]}, {"num": 59, "text": "Тығыздығы 1000кг/м3 сұйықтықтың ішіндегі, 200 мм тереңдіктегі қысымы?", "options": ["1,96kПа", "", "", "", ""]}, {"num": 60, "text": "Vo дегеніміз не?", "options": ["бастапқы жылдамдық", "", "", "", ""]}, {"num": 61, "text": "Еркір түскен дененің 6с- тан кейінгі жылдамдығы (g=10м/с2)", "options": ["60м/с", "", "", "", ""]}, {"num": 62, "text": "Орын ауыстыру немен белгіленед?", "options": ["S", "", "", "", ""]}, {"num": 63, "text": "Троектория дегеніміз не?", "options": ["бойымен дене жүріп өткен сызық", "", "", "", ""]}, {"num": 64, "text": "Материиялық нүкте дегеніміз не?", "options": ["қарастырылып отырған жағдайда өлшемдерін ескеруге болатын дене", "", "", "", ""]}, {"num": 65, "text": "Кинетика грек тілінен калай аударылғандағы мағынасы?", "options": ["қозғалысқа келтіруші", "", "", "", ""]}, {"num": 66, "text": "Архимед қай кезде өмір сүрген?", "options": ["б.з.б. 287-212", "", "", "", ""]}, {"num": 67, "text": "Архимед заңы дұрыс жазылған теңдеу?", "options": ["Fª=pVg", "", "", "", ""]}, {"num": 68, "text": "Сұйыққа батырылған денеге қандай күш әсер етеді?", "options": ["кері итеруші", "", "", "", ""]}, {"num": 69, "text": "Көлемі 1 м³ денені суға батырсак канша кері итеруші күш әсер етеді? Судың тығыздығы -1000кг/м³,", "options": ["10000Н", "", "", "", ""]}, {"num": 70, "text": "Архимед күші қандай физикалық шамаларға тәуелді?", "options": ["Дененін келемі мен суйыктың тығыздығына", "", "", "", ""]}, {"num": 71, "text": "Молекулалы-кинетикалық теорияның негізгі қанша қағидалары бар ?", "options": ["5", "", "", "", ""]}, {"num": 72, "text": "Ыстық пен суық судың қайсысында диффузия құбылысы тезірек жүретінің анықта", "options": ["ыстық суда.", "", "", "", ""]}, {"num": 73, "text": "Заттардың өздігінен араласу құбылысы", "options": ["диффузия", "", "", "", ""]}, {"num": 74, "text": "Молекула-кинетикалық теорияның дамуына үлес коскан ұлы орыс ғалымы", "options": ["Ломоносов", "", "", "", ""]}, {"num": 75, "text": "Түзусызықты бірқалыпты қозғалыс дегеніміз?", "options": ["Дене бірдей уақыт аралығында бірдей орын ауыстырулар жасайтын қозғалыс", "", "", "", ""]}, {"num": 76, "text": "Бірқалыпты түзусызықты қозғалыс кезінде.", "options": ["Жылдамдық тұрақты", "", "", "", ""]}, {"num": 77, "text": "Бірқалыпты түзусызықты қозғалыстың өлшем бірлігі", "options": ["м/с", "", "", "", ""]}, {"num": 78, "text": "Түзусызықты бірқалыпсыз қозғалыстың қозғалыс дегеніміз?", "options": ["Түзусызықты траектория бойымен жылдамдығы өзгеріп отыратын қозғалыс", "", "", "", ""]}, {"num": 79, "text": "Түзусызықты бірқалыпсыз қозғалыстың орташа жылдамдығының формуласы", "options": ["V орт =s/t", "", "", "", ""]}, {"num": 80, "text": "Роберт Гук өзінің заңын қай жылы тұжырымдады?", "options": ["1662", "", "", "", ""]}, {"num": 81, "text": "Гук заңының формуласы", "options": ["F=kΔx", "", "", "", ""]}, {"num": 82, "text": "Деформацияны көрсетіңіз", "options": ["доптың пішінін өзгертуі", "", "", "", ""]}, {"num": 83, "text": "Металдардан электр тогы өткенде байқалатын құбылыс", "options": ["жылулық және магниттік", "", "", "", ""]}, {"num": 84, "text": "Деформация кезінде қалпына келтіретін күш", "options": ["серпімділік куші", "", "", "", ""]}, {"num": 85, "text": "Бүкіләлемдік тартылыс заңын кім қай  жылы тұжырымдады.", "options": ["1667 жылы Исаак Ньютон", "", "", "", ""]}, {"num": 86, "text": "Бүкіләлемдік тартылыс заңының формуласы.", "options": ["F=G*m*M/R2", "", "", "", ""]}, {"num": 87, "text": "Екі дене арасындағы арақашықтық 2-ге кемісе, тартылыс күші", "options": ["4 есе артады", "", "", "", ""]}, {"num": 88, "text": "Әлемде барлық күштер арасында қандай күштер бар?", "options": ["Гравитациялық", "", "", "", ""]}, {"num": 89, "text": "Гравитациялық тұрақтылық нешеге тең?", "options": ["6,67*10-11Н*m2/кг2", "", "", "", ""]}, {"num": 90, "text": "Жүргізуші 72 км/сағ жылдамдықпен келе жатқан автомобиль қозғалтқышын сөндіргенде, ол 3,4 секундтан соң тоқтады. Асфальтпен үйкеліс күші 5880 Н. Қозғалтқышты сөндірген сәттегі автомобиль импульсі мен массасы:", "options": ["20∙103 кг∙м/с; 103 кг", "", "", "", ""]}, {"num": 91, "text": "Дене 30 м/с жылдамдықпен горизонтқа 30º бұрыш жасай лақтырған. Осы дененің Жер бетінен ең жоғарғы көтерілу биіктігін анықтаңыз.", "options": ["11, 25 м", "", "", "", ""]}, {"num": 92, "text": "Күштің формуласы", "options": ["F=mg", "", "", "", ""]}, {"num": 93, "text": "2 м/с2 үдеумен лифт арқылы жоғары көтеріліп бара жатқан массасы 70 кг адамның салмағы қанша?", "options": ["140 Н", "", "", "", ""]}, {"num": 94, "text": "Тік жоғары қарай 30 м/с жылдамдықпен лақтырылған массасы 100 г дененің ең жоғарғы нүктедегі потенциалдық энергиясын анықтаңыз.", "options": ["45 Дж", "", "", "", ""]}, {"num": 95, "text": "Қатаңдығы 500 Н/м динамометр пружинасына 40 Н күш әсер еткенде қанша жұмыс істелінеді?", "options": ["1,6 Дж", "", "", "", ""]}, {"num": 96, "text": "Лоренц күші қандай түрге жатады?", "options": ["Магниттік", "", "", "", ""]}, {"num": 97, "text": "Массасы 100 кг қарағай су бетінде қалқып жүр. Оны кері итеруші күш қаншаға тең?", "options": ["1000 Н", "", "", "", ""]}, {"num": 98, "text": "Магнит өрісінің күш сызықтары", "options": ["тұйықталған.", "", "", "", ""]}, {"num": 99, "text": "Катушкаға тұрақты магнит таяқшасын енгізгенде, онда электр тогы пайда болды. бұл құбылыс –", "options": ["электромагниттік индукция.", "", "", "", ""]}, {"num": 100, "text": "Горизонталь құбырмен аққан судың жылдамдығы 1, 2 м/с болса, оның құбыр қабырғаларына түсіретін қысымы қандай?", "options": ["100600 Па", "", "", "", ""]}, {"num": 101, "text": "Әлем кеңістігінен келетін энергиясы аса үлкен бөлшектерді қандай сәулелер дейді ?", "options": ["Варыш", "", "", "", ""]}, {"num": 102, "text": "Біздің әлемдегі антибөлшекке ие бөлшек қалай аталады?", "options": ["Фотон", "", "", "", ""]}, {"num": 103, "text": "Таза шала өткізгіштердің өткізгіштігі не деп аталады?", "options": ["меншікті", "", "", "", ""]}, {"num": 104, "text": "Еркін электрондардың бағытталған қозғалысын қандай тоқ деп атайды?", "options": ["металдардағы электр тоғы", "", "", "", ""]}, {"num": 105, "text": "Электр тоғының газ арқылы өту процесі?", "options": ["газ разряды", "", "", "", ""]}, {"num": 106, "text": "Алюминийді электр тәсілімен өндіргенде тоқ күші қанша болады?", "options": ["40кА", "", "", "", ""]}, {"num": 107, "text": "Техникалық норма бойынша электролиттік ваннадағы кернеу 0,4в болса, 1т мысты рафинадтауға жұмсалатын энергия шығыны?", "options": ["к=0,33•10 минус 6 кг/кл", "", "", "", ""]}, {"num": 108, "text": "Электр зарядының неше тегі бар?", "options": ["Екі. Оң және теріс", "", "", "", ""]}, {"num": 109, "text": "Электр зарядының таңбалары қандай болғанда бір-біріне тартылады?", "options": ["тең", "", "", "", ""]}, {"num": 110, "text": "Зарядтың өлшем бірлігі?", "options": ["Кулон", "", "", "", ""]}, {"num": 111, "text": "Электр зарядының екі тегі болатынын және олардың қасиеттерінің сипаттамаларын ашқан ғалым?", "options": ["Шорль Дюфе", "", "", "", ""]}, {"num": 112, "text": "Элементар электр заряды нешеге тең?", "options": ["e=1,6×10^-19кл", "", "", "", ""]}, {"num": 113, "text": "Заттың сұйық күйден газ күйіне айналу процесі ... .", "options": ["булану", "", "", "", ""]}, {"num": 114, "text": "Будың қанша түрі бар?", "options": ["2", "", "", "", ""]}, {"num": 115, "text": "Бір миллиметр куб ауа көлемінде болатын су буының мөлшерін қалай атайды ?", "options": ["Абсолюттік ылғалдылық", "", "", "", ""]}, {"num": 116, "text": "Өз сұйығымен динамикалық тепетендікте болатын бу ,,,", "options": ["Қаныққан бу", "", "", "", ""]}, {"num": 117, "text": "Атмосфералық ауадағы су буы қаныққан күйге айналатын температураны қалай атайды?", "options": ["Шық нүкте", "", "", "", ""]}, {"num": 118, "text": "Ауаның ылғалдылығын анықтайтын құрал қалай аталады?", "options": ["Гигрометр", "", "", "", ""]}, {"num": 119, "text": "Радиоактивті кобальттің жартылай ыдырау периоды 72 тәулік. Массасы 4 г кобальттің 216 тәулікте ыдырайтын бөлігі:", "options": ["3,5 г.", "", "", "", ""]}, {"num": 120, "text": "Ядролық реакциялар қазіргі кездегі теориясынынның негізін кім қалаған?", "options": ["Н.Бор", "", "", "", ""]}, {"num": 121, "text": "Радиоактивті ыдырау заңын кім ашты?", "options": ["Резерфорд", "", "", "", ""]}, {"num": 122, "text": "Протонның нейтронға өздігінен айналу нәтижесінде, атом ядросында жүретін реакция:", "options": ["Позитронды β- ыдырау.", "", "", "", ""]}, {"num": 123, "text": "Ядроны нейтрондармен атқылағанда байқалатын құбылыс?", "options": ["Радиактивті ыдырау", "", "", "", ""]}, {"num": 124, "text": "Кедергіні реттеуге арналған құрал.", "options": ["реостат", "", "", "", ""]}, {"num": 125, "text": "15 секундта өткізгіштің көлденең қимасы арқылы 120кл электр заряды өтеді.Тізбектегі ток күшін табыңыз.", "options": ["8А", "", "", "", ""]}, {"num": 126, "text": "Кернеудің өлшем бірлігі.", "options": ["Вольт", "", "", "", ""]}, {"num": 127, "text": "Ток күшінің өлшем бірлігі.", "options": ["Ампер", "", "", "", ""]}, {"num": 128, "text": "100 В  кернеуге және 0,5 А ток күшіне есептелген электр шамының қуатын анықта.", "options": ["50 Вт", "", "", "", ""]}, {"num": 129, "text": "Өткізгіштер нелердің көп болатынымен ерекшеленеді?", "options": ["Электрондар н/е иондар", "", "", "", ""]}, {"num": 130, "text": "Өткізгіштердің ішінде заряд тасымалдаушы бөлшектер қандай түрде қозғалып жүреді?", "options": ["Хаосты", "", "", "", ""]}, {"num": 131, "text": "Өткізгіш ішіндегі заряд тасымалдаушылар шамамен қанша?", "options": ["1 см 3 металла", "", "", "", ""]}, {"num": 132, "text": "Өткізгіш ішінде қанша еркін электрондар бар?", "options": ["1022", "", "", "", ""]}, {"num": 133, "text": "Бір біріне тығыз жанасқан екі бөліктен тұратын метелл өткізгіш сыртқы қандай электр өрісінде орналасқан?", "options": ["E", "", "", "", ""]}, {"num": 134, "text": "Potential дұрыс терминін тап?", "options": ["Потенциал", "", "", "", ""]}, {"num": 135, "text": "Потенциал қандай шама?", "options": ["Скаляр", "", "", "", ""]}, {"num": 136, "text": "Оң зарядтың потенциалы қандай жағдайда кемиді?", "options": ["Зарядтан алыстаған кезде", "", "", "", ""]}, {"num": 137, "text": "Егер өрісте көп заряд туғыса заряд тудыратын потенциалдардың қандай қосындысына тең", "options": ["Алгебралық", "", "", "", ""]}, {"num": 138, "text": "Салыстырмалылық теориясының постулаттарын ең алғаш кім ойлап тапты?", "options": ["А.Эйнштейін", "", "", "", ""]}, {"num": 139, "text": "Альберт Эйнштейн Салыстырмалылық негізіне  қандай екі постулат ойлап тапты?", "options": ["1.Салыстырмалылық принцип", "", "", "", ""]}, {"num": 140, "text": "Бөлшектің тыныштық энергиясының формуласы?", "options": ["E=mc2", "", "", "", ""]}, {"num": 141, "text": "ХБЖ-де тыныштықтағы дене энергиясының өлшем бірлігі", "options": ["Дж", "", "", "", ""]}, {"num": 142, "text": "Тыныштықтағы массасы жоқ бөлшек", "options": ["Фотон", "", "", "", ""]}, {"num": 143, "text": "Электр тізбегіндегі кернеудің токқа қатынасын қандай физикалық шама деп аталады?", "options": ["Кедергі", "", "", "", ""]}, {"num": 144, "text": "Толық тізбек үшін Ом заңы бойынша қалай өрнектеледі?", "options": ["I=/R+r.", "", "", "", ""]}, {"num": 145, "text": "Ом заңы бойынша тоқ күші қалай өрнектеледі?", "options": ["I = U/R", "", "", "", ""]}, {"num": 146, "text": "Дене массасының жылдамдық векторына көбейтіндісіне тең болатын физикалық шама", "options": ["Дене импульсі.", "", "", "", ""]}, {"num": 147, "text": "Гитарада ойнағанда, оның шектерінде байқалатын деформация", "options": ["Серпінді деформация.", "", "", "", ""]}, {"num": 148, "text": "Дене деформацияланғанда пайда болатын серпімділік күші", "options": ["Дененің ұзаруына пропорционал және дене бөлшектерінің деформация кезінде орын ауыстыру бағытына қарама-қарсы бағытталған", "", "", "", ""]}, {"num": 149, "text": "Айнымалы электр тогы", "options": ["Еріксіз электромагниттік тербеліс.", "", "", "", ""]}, {"num": 150, "text": "Альфа-сәулесі дегеніміз:", "options": ["Гелий атомы ядроларының ағыны)", "", "", "", ""]}, {"num": 151, "text": "Протон мен электронның зарядтары:", "options": ["Шамалары жөнінен тең, таңбалары қарама-қарсы.", "", "", "", ""]}, {"num": 152, "text": "Дұрыс емес тұжырымды табыңыз. Электрқозғаушы күш:", "options": ["электромагниттік әсерлесудің интенсивтілігін сипаттайды.", "", "", "", ""]}, {"num": 153, "text": "Магнит өрісінің көзі:", "options": ["Қозғалыстағыэлектрзарядтары.", "", "", "", ""]}, {"num": 154, "text": "Дененің импульсі немесе қозғалыс мөлшері дегеніміз", "options": ["Дене массасының жылдамдығына көбейтіндісі", "", "", "", ""]}, {"num": 155, "text": "Зат мөлшерінің дұрыс анықтамасы:", "options": ["Заттың массасының оның молярлық массасына қатынасы.", "", "", "", ""]}, {"num": 156, "text": "Төменде келтірілген процестердің ішкі энергиясы өзгермейтінін анықтаңыз", "options": ["Изотермиялық.", "", "", "", ""]}, {"num": 157, "text": "Параллель екі өткізгіш арқылы ток қарама-қарсы бағытта жүргенде, олар өзара", "options": ["тебіледі.", "", "", "", ""]}, {"num": 158, "text": "Дененің потенциалдық энергиясы дегеніміз", "options": ["Дененің басқа денелермен әсерлесу энергиясы", "", "", "", ""]}, {"num": 159, "text": "Кедергінің халықаралық бірліктер жүйесіндегі өлшем бірлігі", "options": ["Ом", "", "", "", ""]}, {"num": 160, "text": "Бір қалыпты түзу сызықты қозғалыс кезінде …", "options": ["жылдамдық тұрақты.", "", "", "", ""]}, {"num": 161, "text": "β – сәулесі дегеніміз:", "options": ["Электрондар ағыны.", "", "", "", ""]}, {"num": 162, "text": "Егер молекулалардың қозғалыс жылдамдығын 2 есе арттырса, онда газ қысымы", "options": ["4 есе артады.", "", "", "", ""]}, {"num": 163, "text": "Алғаш рет астрономиялық тәсілмен жарыќ жылдамдығын өлшеген ғалым:", "options": ["О. Ремер", "", "", "", ""]}, {"num": 164, "text": "Вакуумдағы электр тогын тасымалдаушы бөлшектер:", "options": ["тек электрондар.", "", "", "", ""]}, {"num": 165, "text": "Идеал газдың ішкі энергиясы тәуелді физикалық шама", "options": ["газдың температурасына.", "", "", "", ""]}, {"num": 166, "text": "Зарядталған бөлшектің біртекті магнит өрісіндегі қозғалысы", "options": ["Тұрақты центрге тартқыш үдеумен.", "", "", "", ""]}, {"num": 167, "text": "Электолиттерге Ом заңын қолдануға бола ма?", "options": ["Болады", "", "", "", ""]}, {"num": 168, "text": "Термодинамиканың бірінші заңы -", "options": ["Энергияныңсақталузаңы.", "", "", "", ""]}, {"num": 169, "text": "Электрон мен нейтронның заряд таңбалары", "options": ["электрон — теріс, нейтрон бейтарап", "", "", "", ""]}, {"num": 170, "text": "Күш әсер еткендегі дененің қозғалысы", "options": ["үдемелі.", "", "", "", ""]}, {"num": 171, "text": "5,4·107 Дж жылу мөлшері бөліну үшін жағатын спирттің массасы", "options": ["≈", "", "", "", ""]}, {"num": 172, "text": "Материиялық нүкте дегеніміз не?", "options": ["қарастырылып отырған жағдайда өлшемдерін ескеруге болатын дене", "", "", "", ""]}, {"num": 173, "text": "Кинетика грек тілінен калай аударылғандағы мағынасы?", "options": ["қозғалысқа келтіруші", "", "", "", ""]}, {"num": 174, "text": "Күш моменті ұғымы...", "options": ["Айналу осі бар денелердің тепе-теңдік шартын анықтау", "", "", "", ""]}, {"num": 175, "text": "Күш моментінің формуласы", "options": ["М=f•d", "", "", "", ""]}, {"num": 176, "text": "Күш моментіне жалпылама көрініс берген кім", "options": ["|| Вариньон", "", "", "", ""]}, {"num": 177, "text": "Күш моменті қандай шама?", "options": ["векторлық шама", "", "", "", ""]}, {"num": 178, "text": "Тең иінді таразы тепе-теңдік күйде болады...", "options": ["Егер кір тастарының массасы өлшенетін дененің массасына тең болса", "", "", "", ""]}, {"num": 179, "text": "Күш импульсінің ХБЖ-сы қандай болады?", "options": ["(Н.с )", "", "", "", ""]}, {"num": 180, "text": "Атом массасының қанша пайызы атом ядросында шоғырланған?", "options": ["99,95%", "", "", "", ""]}, {"num": 181, "text": "Дене қозғалысын тоқтатқанда импульс неге ұшырайды", "options": ["ол нөлге теңеседі", "", "", "", ""]}, {"num": 182, "text": "Күш импульсі дегеніміз не ?", "options": ["аз уақытта әрекеттенетін күштің сипаттамасы, ол күштің әрекеттену уақытының көбейтіндісіне тең.", "", "", "", ""]}, {"num": 183, "text": "Массасы 200г доп, 5м/с жылдамдықпен ұшады. Импульсі қанша?", "options": ["1 кг*м/с", "", "", "", ""]}, {"num": 184, "text": "Денелердің өзара әрекеттесуін сипаттайтын физикалық шама", "options": ["күш", "", "", "", ""]}, {"num": 185, "text": "Үйкеліс күші —", "options": ["дененің тіреу бетімен сырғанаған кезде әсер ететін күш", "", "", "", ""]}, {"num": 186, "text": "Үйкеліс күшінің түрлері:", "options": ["Сырғанау", "", "", "", ""]}, {"num": 187, "text": "Үйкеліс күшінің формуласы:", "options": ["F=μN", "", "", "", ""]}, {"num": 188, "text": "Үйкеліс күші неге тәуелді емес?", "options": ["Бет ауданына", "", "", "", ""]}, {"num": 189, "text": "Өткізгіш қандай жағдайда қызады?", "options": ["Өткізгіш бойымен тоқ өткенде", "", "", "", ""]}, {"num": 190, "text": "Джоуль-Ленц заңы формуласы?", "options": ["Q=I2*R*t", "", "", "", ""]}, {"num": 191, "text": "Токтың қуатын өлшеуге арналған құрал?", "options": ["Ваттметр", "", "", "", ""]}, {"num": 192, "text": "Джоуль-Ленц заңын ашқан кім?", "options": ["Дж. Джоуль Э. Х. Ленц", "", "", "", ""]}, {"num": 193, "text": "Уақыт бойынша өзгермейтін ток қандай ток деп аталады", "options": ["Тұрақты ток", "", "", "", ""]}, {"num": 194, "text": "Ток күші немен өлшенеді", "options": ["Амперметр", "", "", "", ""]}, {"num": 195, "text": "Ток күшінің формуласы?", "options": ["I=∆q/∆t", "", "", "", ""]}, {"num": 196, "text": "Электр тізбегінің негізгі бөлігіне не жатады?", "options": ["Ток көзі", "", "", "", ""]}, {"num": 197, "text": "Электр зарядының неше түрі бар?", "options": ["2түрі бар", "", "", "", ""]}, {"num": 198, "text": "Ток күшін вольтметрмен өлшейді", "options": ["Жоқ", "", "", "", ""]}, {"num": 199, "text": "Сутегі атомының қорытқы заряды қаншаға тең.", "options": ["+1 – 1 = 0.", "", "", "", ""]}, {"num": 200, "text": "Атом массасының қанша пайызы атом ядросында шоғырланған.", "options": ["99,95%", "", "", "", ""]}];
+
+
+// ============ RUSSIAN LANGUAGE QUIZ ============
+
+
+
+  const questions = [
+  {
+    text: "Серпімділік күші дегеніміз не?",
+    options: ["Денелердің деформация кезінде пайда болатын және деформациялану кезіндегі дене бөлшектерінің орын алмасу бағытына қарсы бағытталған күш", "Бағыты денелерді қосатын сызықтар бойымен бағытталған, денелердің өзара тартылыс күші", "Жердің центріне бағытталған жерге тарту күші", "Зарядталған денелердің бір-бірімен әсерлесу күші, бағыты осы денелерді қосатын сызық бойымен бағытталған", "Бағыты денелерді қосатын сызықтар бойымен бағытталған, денелердің өзара  үйкеліс күші"],
+    answer: 0
+  },
+  {
+    text: "Серпімділік күшінің формуласын көрсетіңіз.",
+    options: ["F=-kx", "F=mg", "F=pvg", "F=ma", "Дұрыс жауап жоқ,"],
+    answer: 0
+  },
+  {
+    text: "Серіппенің қатандылық (қатандық. коэффициенті дегеніміз не?",
+    options: ["Серпімділік күшінің серіппе ұзындығына қатынасы", "Серпімділік күшінің серіппе салмағына қатынасы", "Серпімділік күшінің серіппенің бастапқы ұзындығына қатынасы", "Серпімділік күшінің абсолют деформация шамасына қатынасы", "Серпімділік күшінің салыстырмалы деформация шамасына қатынасы"],
+    answer: 0
+  },
+  {
+    text: "Дене жердің жасанды серігі болу үшін оған берілетін жылдамдық",
+    options: ["≈8 км/с", "≈ 10 км/с", "≈6 км/с", "≈4 км/с", "≈2 км/с"],
+    answer: 0
+  },
+  {
+    text: "Серпімділік күшінің түрлерін көрсет",
+    options: ["серпімді, пластикалық", "серпімді, табиғи", "серпімді, ауырлық күш", "серпімді, үйкеліс күш", "Cерпімді,жасанды"],
+    answer: 0
+  },
+  {
+    text: "Дене салмақсыздық жағдайда дене қандай күштің әсерінен қозғалады",
+    options: ["Тек ауырлық күшінің", "Тек серпімділік күшінің", "Серпімділік және ауырлық күшінің", "Қалыпты қысым мен ауырлық күшінің", "Үйкеліс күшінің"],
+    answer: 0
+  },
+  {
+    text: "Бірқалыпты қозғалатын автомобидьдің салмағы дөңес көпірдің ең жоғары нүктесінде…",
+    options: ["азаяды", "артады ,кейін азаяды", "өзгермейді", "артады", "артпайды,жоғарылайды."],
+    answer: 0
+  },
+  {
+    text: "Массасы 200 г дененің тыныштық салмағы.",
+    options: ["2 Н", "20 Н", "24 Н", "240 Н", "2400Н"],
+    answer: 0
+  },
+  {
+    text: "10 кг темір шегелер таразыда темірден жасалған гірлермен теңестірілген.Таразыны осы қалпында судың бетіне салсақ",
+    options: ["Тепе-теңдік сақталады", "гірлер салынған басы басып кетеді", "кезек-кезек басып,тербеледі", "шегелер салынған басы басып кетеді", "Тепе-теңдік сақталмайды."],
+    answer: 0
+  },
+  {
+    text: "Адамның тыныштықтағы салмағы 900 Н.0,5 м/с жылдамдықпен бірқалыпты төмен қарай қозғалып келе жатқан эскалатор сатысындағы серіппелі таразыда тұрған адамның салмағы",
+    options: ["900 Н", "895,5Н", "900 Н", "855 Н", "945 Н"],
+    answer: 0
+  },
+  {
+    text: "Егер денеге түсірілген күштердің қосындысы 0-ге тең болса, дененің үдеуі нешеге тең болады?",
+    options: ["0", "1", "0,5", "2", "4"],
+    answer: 0
+  },
+  {
+    text: "Қай ғалым инерция заңын тұжырымдаған?",
+    options: ["Ньютон", "Галилей", "Архимед", "Аристотель", "Жауаптардың ешқайсысы дұрыс емес"],
+    answer: 0
+  },
+  {
+    text: "Ньютон механикасының үш заңы қай анықтамалық жүйелерде орындалады?",
+    options: ["Тек инерциялық жүйелерде", "Тек инерциялық емес жүйелерде", "Кез келген анықтамалық жүйелерде", "Жауаптардың ешқайсысы дұрыс емес", "Екі жүйеде де."],
+    answer: 0
+  },
+  {
+    text: "Инерциялық емес санақ жүйесінде инерция заңы:",
+    options: ["Орындалмайды", "Орындалады", "Мәселенің жағдайына байланысты", "Барлық жауаптар дұрыс", "Жауаптардың ешқайсысы дұрыс емес"],
+    answer: 0
+  },
+  {
+    text: "Ньютонның бірінші заңының формуласы қандай?",
+    options: ["Ньютонның бірінші заңының формуласы жоқ", "F = ma", "a = F/m", "F1 = F2", "F1 = F2/2"],
+    answer: 0
+  },
+  {
+    text: "Абсолют қатты дене дегеніміз....?",
+    options: ["қандай күш әсер етседе, дене бөліктерінің арақашықтығы өзгермей тұрақты болып қалатын дене.", "қандай күш әсер етседе, дене бөліктерінің арақашықтығы өзгеретін, тұрақсыз дене", "қандай күш әсер етседе, дене бөліктерінің арақашықтығы айналмалы, кейде тұрақты, кейде тұрақсыз болатын дене.", "қандай күш әсер етседе,дене бөліктеріне әсер етпейтін, тұрақты дене.", "барлық жауабы дұрыс."],
+    answer: 0
+  },
+  {
+    text: "Инерция моменті дегеніміз...?",
+    options: ["массаның дене қозғалып бара жатқан шеңбер радиусының квадратына көбейтіндісіне тең шама", "массаның дене қозғалып бара жатқан шеңбер радиусының көбейтіндісіне тең шама", "массаның дене қозғалып бара жатқан шеңбер радиусының квадратына қосындысына тең шама.", "массаның дене қозғалым бара жатқан шеңбер радиусының бөліндісіне тең шама.", "дұрыс жауабы жоқ."],
+    answer: 0
+  },
+  {
+    text: "Инерция моментінің формуласы...?",
+    options: ["I=mR2", "I= m/R", "I=mR", "I= m/R2", "I=mR/2"],
+    answer: 0
+  },
+  {
+    text: "Инерция моментінің өлшем бірлігі?",
+    options: ["[I]=1кг•м2", "[I]=1кг•м", "[I]=1м•см2", "[I]=1кг•м3", "[I]=1м•см2/2"],
+    answer: 0
+  },
+  {
+    text: "Штейнер теоремасы дегеніміз..?",
+    options: ["Дененің кез келген өске қатысты инерция моменті өске параллель болатын, масса центрі арқылы өтетін өске қатысты инерция моменті мен дененің массасының өстерінің арақашықтығының квадратына көбейтіндісінің қосындысына тең болады.", "Дененің кез келген өске қатысты инерция моменті өске параллель болмайтын, масса центрі арқылы өтпейтін, өске қатысты инерция моменті мен дененің массасының өстерінің арақашықтығының квадратына көбейтіндісінің қосындысына тең болады.", "Дененің кез келген өске қатысты инерция моменті өске параллель болатын, масса центрі арқылы өтпейтін өске қатысты инерция моменті мен дененің массасының өстерінің арақашықтығының квадратына көбейтіндісінің қосындысына тең болады.", "Дененің кез келген өске қатысты инерция моменті өске параллель болатын, масса центрі арқылы өтетін өске қатысты инерция моменті мен дененің массасының өстерінің арақашықтығының квадратына бөліндісінің қосындысына тең болады.", "барлық жауабы дұрыс."],
+    answer: 0
+  },
+  {
+    text: "Энергия дегеніміз не?",
+    options: ["материя қозғалысының әртүрлі формасының жалпы өлшеуіші", "өзара әрекет энергиясы", "v жылдамдығымен қозғалып келе жатқан масса", "күш пен оның әрекет ету уақыты", "дұрыс жауабы жоқ."],
+    answer: 0
+  },
+  {
+    text: "Кинетикалық энергия дегеніміз не?",
+    options: ["масса мен жылдамдықтың квадратының 2-ге бөлгенге тең", "дене бөліктернің өзара әрекетінен туындаған энергия", "күш пен оның әрекет ету уақыты", "дененің бөлінбейтін ең ұсақ бөлшегі", "дұрыс жауабы жоқ."],
+    answer: 0
+  },
+  {
+    text: "Кинетикалық энергияның формуласы?",
+    options: ["Ek=mV2/2", "P=mV", "En=mgh", "Ft=mV", "Ft=mV/2"],
+    answer: 0
+  },
+  {
+    text: "Кинетикалық дене тасымалдана ма?",
+    options: ["тасымалданады", "Тасымалданбайды", "В жауабы дұрыс", "ешқайсысы дұрыс емес", "өзгереді"],
+    answer: 0
+  },
+  {
+    text: "Қандай жағдайда күш пен үйкелістің мәні бірдей болады?",
+    options: ["Егер зат тұрақты жылдамжықпен козғалса", "Жасалған жұмыс қашықтықпен түскен затқа", "Жүріп келе жатқанда тоқтағанда", "Білмеймін", "дұрыс жауабы жоқ."],
+    answer: 0
+  },
+  {
+    text: "Қандай күштер магниттік деп аталады?",
+    options: ["Ампер күші", "Үйкеліс", "серпімділік", "Ауырлық", "тартылыс"],
+    answer: 0
+  },
+  {
+    text: "Ішкі күштер әрекетіне не жатады?",
+    options: ["Жанартаудың атқылауы", "цунами", "магнит", "Ешқандай жауап дұрыс емес", "су тасқыны"],
+    answer: 0
+  },
+  {
+    text: "Волейбол добының камерасына ауаны біртіндеп жіберсек, ондағы ... .",
+    options: ["қысым артады", "қысымы өзгермейді", "салмағы азаяды", "салмағы өзгермейді", "қысым азаяды"],
+    answer: 0
+  },
+  {
+    text: "Сыртқы күштер рельефке қалай әсер етеді?",
+    options: ["жақсы", "әсер етпейді", "нашар", "мүлдем қатысы жоқ", "дұрыс жауабы жоқ."],
+    answer: 0
+  },
+  {
+    text: "Күш қандай шама?",
+    options: ["Физикалық", "абсолютты", "қатысты", "орта", "жоғары"],
+    answer: 0
+  },
+  {
+    text: "Күшті өлшейтін аспап",
+    options: ["Динаметр", "Термометр", "Манометр", "таразы", "градусник"],
+    answer: 0
+  },
+  {
+    text: "Лоренц күші қандай түрге жатады?",
+    options: ["Магниттік", "өлшемді", "мәнді", "жылжымалы", "айнымалы"],
+    answer: 0
+  },
+  {
+    text: "Айналмалы қозғалысының теңдеуі",
+    options: ["a=f(t)", "at", "ts", "a/dt", "a=f(t)*2"],
+    answer: 0
+  },
+  {
+    text: "Айнымалы токтың қуаты тек ток күшімен кернеуге ғана емес, сонымен қатар олардың...",
+    options: ["тербеліс фазаларының айырымына да тәуелді", "тербеліс фазаларының қосындысына да тәуелді", "тербеліс фазаларының көбейтіндісіне де тәуелді", "тербеліс фазаларының қатынасына да тәуелді", "тербеліс фазаларының бөліндісіне  тәуелді"],
+    answer: 0
+  },
+  {
+    text: "Айнымалы қозғалыс",
+    options: ["Айналмалы қозғалыс кезінде қатты денелердің барлық нүктелері шеңбер бойымен қозғалады", "Қатты дененің өзі жеке-жеке материалық нүктелер жиынтығынан тұрады", "Қатты дененің немесе материалдық нүктенің айналу осіне қатысты инерция моменті", "Жүйенің (дененің. айналу осіне қатысты инерция моменті", "Қатты дененің өзі жеке-жеке материалық нүктелер жиынтығынан тұрмайды."],
+    answer: 0
+  },
+  {
+    text: "Үдеудің өлшем бірлігі",
+    options: ["m/c2", "a", "v", "t=v", "t=v/2"],
+    answer: 0
+  },
+  {
+    text: "Потенциалдық энергия дегеніміз...?",
+    options: ["денелердің өзара әрекет энергиясы", "денелердің қарама қарсы әрекеттесуі", "денелердің бір орында тұруы", "денелердің тыныштық күйін сақтауы", "денелердің жан-жақты әрекеттесуі"],
+    answer: 0
+  },
+  {
+    text: "Потенциалдық энергияның жалпы ережесі?",
+    options: ["массамен еркін түсу үдеуінің және биіктігінің көбейтіндісіне тең шама", "массамен еркін түсі үдеуінің және биіктігінің бөліндісіне тең шама", "массамен еркін түсу үдеуінің және уақыттың көбейтіндісіне тең шама", "массамен биіктігінің және еркін түсу үдеуінің алымына тең шама", "массамен еркін түсі үдеуінің және биіктігінің бөліндісіне тең емес шама"],
+    answer: 0
+  },
+  {
+    text: "Потенциалдық энергияның формуласы?",
+    options: ["En=mgh", "En=m•h", "En= m•g", "En=m/h", "En= m•g/2"],
+    answer: 0
+  },
+  {
+    text: "Потенциалдық энергияның өлшем бірілігі?",
+    options: ["м/с2", "м/с3", "м2", "м/с", "mg"],
+    answer: 0
+  },
+  {
+    text: "Энергияның сақталу заңы дегеніміз..?",
+    options: ["табиғаттағы кез келген материялық тұйық жүйеде өтетін барлық процестер кезінде сол жүйе энергиясының сақталатынын тұжырымдайтын жалпы заң.", "табиғаттағы кез келген материялық тұйық жүйеде өтпейтін барлық процестер кезінде сол жүйе энергиясының сақталатынын тұжырымдайтын жалпы заң.", "табиғаттағы кез келген материялық тұйық жүйеде өтетін барлық процестер кезінде сол жүйе энергиясының сақталмайтынын тұжырымдайтын жалпы заң.", "табиғаттағы кез келген материялық тұйық жүйеде өтпейтін барлық процестер кезінде сол жүйе энергиясының сақталмайтынын тұжырымдайтын жалпы заң.", "дұрыс жауабы жоқ."],
+    answer: 0
+  },
+  {
+    text: "Дененің еркін түсу үдеуі дегеніміз не?",
+    options: ["Денелердің ауасыз кеңістіктегі ауырлык кушінін әсерінен болатын", "Дененің уақыт отуімен басқа денелерге қатысты кеңістіктегі орнының озгеруін айтады.", "Жылдамдық өзгерісінің сол өзгеріс болған уақыт аралығына қатынасына тең векторлық шама", "Дененің жылдамдығя кез кеген келген тең уақыт аралығында бірдей мәнге өзгеріп отыратын қозғалысты атайды", "дұрыс жауабы жоқ."],
+    answer: 0
+  },
+  {
+    text: "Дененің еркін түсу үдеуі дегеніміз не?",
+    options: ["Еркін материялық нүктенің ауырлық күші әсерінен алатын үдеуі", "Ауа кедергісі әсерінен дененің қозғалысы", "Үйкеліс күшінің әсерінен дененің қозғалысы", "Ауырлық күшін ескермегенде денеің қозғалысы", "дұрыс жауабы жоқ."],
+    answer: 0
+  },
+  {
+    text: "Еркін түсу үдеуі қандай әріппен белгіленеді?",
+    options: ["g", "a", "P", "f", "m"],
+    answer: 0
+  },
+  {
+    text: "Денелердің ауасыз кеңістікте құлауын алғаш бақылаған ғалым:",
+    options: ["И.Ньютон", "Г.Галилей", "Ш.Кулон", "Б.Клапейрон", "А.М.Ампер"],
+    answer: 0
+  },
+  {
+    text: "Еркін түсу үдеуінің бағыты:",
+    options: ["төмен қарай", "жоғары қарай", "оң және сол жақа қарай", "дұрыс жауабы жоқ", "артқа қарай."],
+    answer: 0
+  },
+  {
+    text: "Ең алғаш денелердің еркін түсуі туралы  тұжырымды Аристотельден кейін кім жасады?",
+    options: ["Г.Галилей", "Д.Менделеев", "И.Ньютон", "Б.Клапейрон", "дұрыс жауабы жоқ."],
+    answer: 0
+  },
+  {
+    text: "Г.Галилей бұл тұжырымы бойынша ол қандай шешімге келді және қандай нәтежие алды?",
+    options: ["диаметрлері бірдей, ауыр және жеңіл шарларды бір мезгілде тастап, олардың мұнара табанына шамамен бір уақытта келіп түсетініне көз жеткізе отырып ,ауасыз кеңістікте барлық денелер бірдей уақытта түседі деп үйғарды.", "егер денеге басқа денелер әрекет етпесе немесе олардың әрекеті теңгерілген болса, онда дене не тыныштықтағы күйін сақтайды, не түзусызықты және бірқалыпты қозғалысын жалғастырады деген қорытындыға келген болатын.", "денеде туындайтын үдеу оған әрекет етуші күшке тура, ал массасына кері пропорционал", "дұрыс жауабы жоқ", "денеде туындайтын үдеу оған әрекет етуші күшке тура, ал массасына кері пропорционал емес"],
+    answer: 0
+  },
+  {
+    text: "Жер полюстерінде еркін түсу үдеуі нешеге тең?",
+    options: ["9,83 м/с2", "9,78 м/с2", "9,81 м/с2", "9,84 м/с2", "9,90 м/с2"],
+    answer: 0
+  },
+  {
+    text: "Әрекет әрқашан тең және қарама-қарсы реакцияға ие болады. Ньютон қай заңы?",
+    options: ["Екінші", "Бірінші", "Ушінші", "Барлығы дұрыс", "төртінші."],
+    answer: 0
+  },
+  {
+    text: "Нютонның екінші заңы қандай?",
+    options: ["Денеге тусірілген күштің импульстің өзгеру жылдамдылығына тең", "Денеге күш әсер етпесе, ол тұрақты жылдамдықпен бірдей бағытта қозғалатындығын тұжырымдайды", "Кез-келген әрекет етуші күшке әрқашан тең және қарсы әрекет етуші күш бар", "Ауырлық күші барлық денелерді Жерге қарай тартады", "Ауырлық күші барлық денелерді Жерге қарай тартпайды."],
+    answer: 0
+  },
+  {
+    text: "Бірінші ғарыцштық жылдамдықтың өрнегі (Rж - Жер радиусы)",
+    options: ["υ =", "υ = gRж", "υ = g"],
+    answer: 0
+  },
+  {
+    text: "«Кімде-кім тасқа саусағын басса, оның саусағын да тас басады». Оның мысалы бойынша И.Ньютон қай заңы  растайды?",
+    options: ["Бірінші заңы", "Екінші заңы", "Үшінші заңы", "Төртінші заңы", "дұрыс жауабы жоқ."],
+    answer: 0
+  },
+  {
+    text: "Дененің потенциалдық энергиясы дегеніміз...",
+    options: ["серпінді деформацияланған дененің энергиясы.", "дененің жылдамдығының өзгеру энергиясы.", "дененің қозғалыс энергиясы.", "дене  молекулаларының қозғалысымен байланысты энергиясы."],
+    answer: 0
+  },
+  {
+    text: "Үдеудің бірлігі?",
+    options: ["м/с2", "м/с", "км", "км/м", "mg"],
+    answer: 0
+  },
+  {
+    text: "Керілген арқанның үстімен жүріп келе жатқан гимнаст көрермендерді ықыласқа бөледі. Ал егер арқанның үстімен иығына иінағашқа ілінген шелектегі суды алып өтсе тіпті керемет. Арқанның үстінде",
+    options: ["тепе-теңдікті сақтау иінағашпен шелектегі суды алып өткенде жеңілірек", "тепе-теңдікті сақтау гимнаст тек өзі жүріп өткенде жеңілірек", "тепе-теңдікті сақтау мүмкін емес", "гимнасттың салмағы артады", "дұрыс жауабы жоқ."],
+    answer: 0
+  },
+  {
+    text: "Жол дегеніміз не, өлшем бірлігі?",
+    options: ["троектория бойымен дене жүріп өткен қашықтық,(L)", "Троектория бойымен жүрген қашықтық,(S)", "дененің материялық нүктесі,(r)", "Троектория бойымен жүріп өткен сызық (L)", "Троектория бойымен жүріп өткен жол (L)"],
+    answer: 0
+  },
+  {
+    text: "Тығыздығы 1000кг/м3 сұйықтықтың ішіндегі, 200 мм тереңдіктегі қысымы?",
+    options: ["1,96kПа", "19,6гПа", "196000Па", "196кПа", "дұрыс жауабы жоқ."],
+    answer: 0
+  },
+  {
+    text: "Vo дегеніміз не?",
+    options: ["бастапқы жылдамдық", "бірқалыпты жылдамдық", "бірқалыпты түзу сызықты жылдамдық", "Жылдамдық", "дұрыс жауабы жоқ."],
+    answer: 0
+  },
+  {
+    text: "Еркір түскен дененің 6с- тан кейінгі жылдамдығы (g=10м/с2)",
+    options: ["60м/с", "3м/с", "0,060м/с", "60км/сағ", "дұрыс жауабы жоқ."],
+    answer: 0
+  },
+  {
+    text: "Орын ауыстыру немен белгіленед?",
+    options: ["S", "r", "t", "a", "m"],
+    answer: 0
+  },
+  {
+    text: "Троектория дегеніміз не?",
+    options: ["бойымен дене жүріп өткен сызық", "дене жүріп өткен қашықтық", "дененің уақыт өтуімен ауысуы", "өлшемдерін ескеруге болатын дене", "дұрыс жауабы жоқ."],
+    answer: 0
+  },
+  {
+    text: "Материиялық нүкте дегеніміз не?",
+    options: ["қарастырылып отырған жағдайда өлшемдерін ескеруге болатын дене", "қарастырылып отырған жағдайда өлшемдерін ескеруге болмайтын дене", "Бірқалыпты дене", "санак жүйесінің қозғалысындағы дене", "дұрыс жауабы жоқ."],
+    answer: 0
+  },
+  {
+    text: "Кинетика грек тілінен калай аударылғандағы мағынасы?",
+    options: ["қозғалысқа келтіруші", "сұйықтық", "бақылау және бағалау", "ауадағы ылғалдылық", "дұрыс жауабы жоқ."],
+    answer: 0
+  },
+  {
+    text: "Архимед қай кезде өмір сүрген?",
+    options: ["б.з.б. 287-212", "б.з.б.277-212", "б.з. 212-287", "б.з.212-280", "дұрыс  жауабы жоқ."],
+    answer: 0
+  },
+  {
+    text: "Архимед заңы дұрыс жазылған теңдеу?",
+    options: ["Fª=pVg", "Fª=Vg", "Fª=mVg", "Fª=mgh", "дұрыс жауабы жоқ."],
+    answer: 0
+  },
+  {
+    text: "Сұйыққа батырылған денеге қандай күш әсер етеді?",
+    options: ["кері итеруші", "кері тартушы", "төмен басушы", "төмен тартушы", "жоғары тартушы."],
+    answer: 0
+  },
+  {
+    text: "Көлемі 1 м³ денені суға батырсак канша кері итеруші күш әсер етеді? Судың тығыздығы -1000кг/м³,",
+    options: ["10000Н", "100Н", "1000Н", "10Н", "0,1Н"],
+    answer: 0
+  },
+  {
+    text: "Архимед күші қандай физикалық шамаларға тәуелді?",
+    options: ["Дененін келемі мен суйыктың тығыздығына", "Дененің ұзындығы мен еніне", "Дененің тығыздығы мен массасына", "Ешкандай физикалық шамаға тәуелді емес.", "дұрыс жауабы жоқ"],
+    answer: 0
+  },
+  {
+    text: "Молекулалы-кинетикалық теорияның негізгі қанша қағидалары бар ?",
+    options: ["5", "2", "7", "4", "9"],
+    answer: 0
+  },
+  {
+    text: "Ыстық пен суық судың қайсысында диффузия құбылысы тезірек жүретінің анықта",
+    options: ["ыстық суда.", "суық суда.", "екеуінде бірдей.", "диффузия суда жүрмейді.", "диффузия құбылысы температураға байланысты емес."],
+    answer: 0
+  },
+  {
+    text: "Заттардың өздігінен араласу құбылысы",
+    options: ["диффузия", "салқындау", "қайнау", "қызу", "булану"],
+    answer: 0
+  },
+  {
+    text: "Молекула-кинетикалық теорияның дамуына үлес коскан ұлы орыс ғалымы",
+    options: ["Ломоносов", "польтиан", "Броун", "Бернулий", "дұрыс жауабы жоқ."],
+    answer: 0
+  },
+  {
+    text: "Түзусызықты бірқалыпты қозғалыс дегеніміз?",
+    options: ["Дене бірдей уақыт аралығында бірдей орын ауыстырулар жасайтын қозғалыс", "Жылдамдығы модулі бойынша кемитін қозғалыс", "Жылдамдығы модулі бойынша артатын қозғалыс", "Жылдамдығы кез келген тең уақыт аралықтарында бірдей өзгеретін қозғалыс", "дұрыс жауабы жоқ."],
+    answer: 0
+  },
+  {
+    text: "Бірқалыпты түзусызықты қозғалыс кезінде.",
+    options: ["Жылдамдық тұрақты", "Дененің жүріп өткен жолы өзгермейді", "Дененің орын ауыстыруы өзгермейді", "Үдеу тұрақты", "Дененің орын ауыстыруы өзгереді."],
+    answer: 0
+  },
+  {
+    text: "Бірқалыпты түзусызықты қозғалыстың өлшем бірлігі",
+    options: ["м/с", "Дж", "кг/м³", "м2"],
+    answer: 0
+  },
+  {
+    text: "Түзусызықты бірқалыпсыз қозғалыстың қозғалыс дегеніміз?",
+    options: ["Түзусызықты траектория бойымен жылдамдығы өзгеріп отыратын қозғалыс", "Жылдамдығы модулі бойынша артатын қозғалыс", "Жылдамдығы модулі бойынша кемитін қозғалыс", "Барлық жауап дұрыс", "Жылдамдығы модулі бойынша көбейетін қозғалыс"],
+    answer: 0
+  },
+  {
+    text: "Түзусызықты бірқалыпсыз қозғалыстың орташа жылдамдығының формуласы",
+    options: ["V орт =s/t", "P=mv", "E n =mgh", "A=q•u", "P=mv/2"],
+    answer: 0
+  },
+  {
+    text: "Роберт Гук өзінің заңын қай жылы тұжырымдады?",
+    options: ["1662", "1660", "1680", "1661", "1670"],
+    answer: 0
+  },
+  {
+    text: "Гук заңының формуласы",
+    options: ["F=kΔx", "U=I:R", "F=k:D", "UIR", "дұрыс жауабы жоқ."],
+    answer: 0
+  },
+  {
+    text: "Деформацияны көрсетіңіз",
+    options: ["доптың пішінін өзгертуі", "доптың домалауы", "доптың жоғарыға ұшуы", "судың ағуы", "доптың тыныш тұруы."],
+    answer: 0
+  },
+  {
+    text: "Металдардан электр тогы өткенде байқалатын құбылыс",
+    options: ["жылулық және магниттік", "тек магниттік", "тек химиялық", "тек жылулық", "жылулық және химиялық"],
+    answer: 0
+  },
+  {
+    text: "Деформация кезінде қалпына келтіретін күш",
+    options: ["серпімділік куші", "серпімсіз куш", "тірек реакция куші", "ауырлық күші", "үйкеліс күші."],
+    answer: 0
+  },
+  {
+    text: "Бүкіләлемдік тартылыс заңын кім қай  жылы тұжырымдады.",
+    options: ["1667 жылы Исаак Ньютон", "1782 жылы Архимед", "1660 жылы Никола Тесла", "1698 жылы Блез Паскаль", "дұрыс жауабы жоқ."],
+    answer: 0
+  },
+  {
+    text: "Бүкіләлемдік тартылыс заңының формуласы.",
+    options: ["F=G*m*M/R2", "M=F*l", "F=mg", "p=m/V", "F=mg/2"],
+    answer: 0
+  },
+  {
+    text: "Екі дене арасындағы арақашықтық 2-ге кемісе, тартылыс күші",
+    options: ["4 есе артады", "2 есе артады", "4 есе кемиді", "өзгермейді", "дұрыс жауабы жоқ."],
+    answer: 0
+  },
+  {
+    text: "Әлемде барлық күштер арасында қандай күштер бар?",
+    options: ["Гравитациялық", "Ауырлық", "Инерциялық", "Серпімділік", "барлық жауабы дұрыс."],
+    answer: 0
+  },
+  {
+    text: "Гравитациялық тұрақтылық нешеге тең?",
+    options: ["6,67*10-11Н*m2/кг2", "66,8*10-11H*m2/кг2", "6,670*10-11Н", "6,670*10-11Н*m2", "дұрыс жауабы жоқ."],
+    answer: 0
+  },
+  {
+    text: "Жүргізуші 72 км/сағ жылдамдықпен келе жатқан автомобиль қозғалтқышын сөндіргенде, ол 3,4 секундтан соң тоқтады. Асфальтпен үйкеліс күші 5880 Н. Қозғалтқышты сөндірген сәттегі автомобиль импульсі мен массасы:",
+    options: ["20∙103 кг∙м/с; 103 кг", "2∙103 кг∙м/с; 1030 кг", "20∙102 кг∙м/с; 1031 кг", "20∙105 кг∙м/с; 104 кг", "20∙104 кг∙м/с; 102 кг"],
+    answer: 0
+  },
+  {
+    text: "Дене 30 м/с жылдамдықпен горизонтқа 30º бұрыш жасай лақтырған. Осы дененің Жер бетінен ең жоғарғы көтерілу биіктігін анықтаңыз.",
+    options: ["11, 25 м", "14, 5 м", "12, 5 м", "13, 25 м", "10, 5 м"],
+    answer: 0
+  },
+  {
+    text: "Күштің формуласы",
+    options: ["F=mg", "M=fg", "N=mg", "A=fs", "F=mg/2"],
+    answer: 0
+  },
+  {
+    text: "2 м/с2 үдеумен лифт арқылы жоғары көтеріліп бара жатқан массасы 70 кг адамның салмағы қанша?",
+    options: ["140 Н", "120 Н", "150 Н", "130 Н", "160 Н"],
+    answer: 0
+  },
+  {
+    text: "Тік жоғары қарай 30 м/с жылдамдықпен лақтырылған массасы 100 г дененің ең жоғарғы нүктедегі потенциалдық энергиясын анықтаңыз.",
+    options: ["45 Дж", "50 Дж", "35 Дж", "40 Дж", "450 Дж"],
+    answer: 0
+  },
+  {
+    text: "Қатаңдығы 500 Н/м динамометр пружинасына 40 Н күш әсер еткенде қанша жұмыс істелінеді?",
+    options: ["1,6 Дж", "1,8 Дж", "2 Дж", "2,2 Дж", "2, 4 Дж"],
+    answer: 0
+  },
+  {
+    text: "Лоренц күші қандай түрге жатады?",
+    options: ["Магниттік", "өлшемді", "мәнді", "жылжымалы", "айнымалы"],
+    answer: 0
+  },
+  {
+    text: "Массасы 100 кг қарағай су бетінде қалқып жүр. Оны кері итеруші күш қаншаға тең?",
+    options: ["1000 Н", "900 Н", "800 Н", "700 Н", "600 Н"],
+    answer: 0
+  },
+  {
+    text: "Магнит өрісінің күш сызықтары",
+    options: ["тұйықталған.", "электр зарядтардан басталып электр зарядтарында аяқталады.", "тогы бар өткізгіштерден басталып өткізгіштерден аяқталады.", "жоқ.", "тұйықталмаған."],
+    answer: 0
+  },
+  {
+    text: "Катушкаға тұрақты магнит таяқшасын енгізгенде, онда электр тогы пайда болды. бұл құбылыс –",
+    options: ["электромагниттік индукция.", "магниттік индукция.", "электростатикалық индукция.", "өздік индукция.", "индуктивтілік"],
+    answer: 0
+  },
+  {
+    text: "Горизонталь құбырмен аққан судың жылдамдығы 1, 2 м/с болса, оның құбыр қабырғаларына түсіретін қысымы қандай?",
+    options: ["100600 Па", "100800 Па", "100660 Па", "100700 Па", "101000 Па"],
+    answer: 0
+  },
+  {
+    text: "Әлем кеңістігінен келетін энергиясы аса үлкен бөлшектерді қандай сәулелер дейді ?",
+    options: ["Варыш", "Ғарыш", "Сарын", "Заряд", "Ядро"],
+    answer: 0
+  },
+  {
+    text: "Біздің әлемдегі антибөлшекке ие бөлшек қалай аталады?",
+    options: ["Фотон", "Биоотын", "Механика", "Ядро", "Күш"],
+    answer: 0
+  },
+  {
+    text: "Таза шала өткізгіштердің өткізгіштігі не деп аталады?",
+    options: ["меншікті", "қоспалық", "электролиз", "жүйелік", "дұрыс жауабы жоқ"],
+    answer: 0
+  },
+  {
+    text: "Еркін электрондардың бағытталған қозғалысын қандай тоқ деп атайды?",
+    options: ["металдардағы электр тоғы", "газдардағы электр тоғы", "вакуумдегі электр тоғы", "метал тоғы", "металлдық"],
+    answer: 0
+  },
+  {
+    text: "Электр тоғының газ арқылы өту процесі?",
+    options: ["газ разряды", "электролиттер", "меншікті өткізгіштік", "жүйелік", "электронды"],
+    answer: 0
+  },
+  {
+    text: "Алюминийді электр тәсілімен өндіргенде тоқ күші қанша болады?",
+    options: ["40кА", "70кА", "15кА", "25кА", "72кА"],
+    answer: 0
+  },
+  {
+    text: "Техникалық норма бойынша электролиттік ваннадағы кернеу 0,4в болса, 1т мысты рафинадтауға жұмсалатын энергия шығыны?",
+    options: ["к=0,33•10 минус 6 кг/кл", "к=0,33•10/7 дәрежесі кг/кл", "к=0,33•10 минус 9 дәрежесі кг/кл", "дұрыс жауабы жоқ", "барлық жауабы дұрыс"],
+    answer: 0
+  },
+  {
+    text: "Электр зарядының неше тегі бар?",
+    options: ["Екі. Оң және теріс", "Теріс заряд", "Оң заряд", "ешқандай тегі жоқ", "теріс емес"],
+    answer: 0
+  },
+  {
+    text: "Электр зарядының таңбалары қандай болғанда бір-біріне тартылады?",
+    options: ["тең", "бір таңбалы", "екі таңбалы", "бір-біріне тартылмайды", "бір –біріне тартылады"],
+    answer: 0
+  },
+  {
+    text: "Зарядтың өлшем бірлігі?",
+    options: ["Кулон", "Ньютон", "Герц", "Джоуль", "Ватт"],
+    answer: 0
+  },
+  {
+    text: "Электр зарядының екі тегі болатынын және олардың қасиеттерінің сипаттамаларын ашқан ғалым?",
+    options: ["Шорль Дюфе", "Исаак Ньютон", "Генрих Рудольф Герц", "Альберт Эйнштейн", "Никола Тесла"],
+    answer: 0
+  },
+  {
+    text: "Элементар электр заряды нешеге тең?",
+    options: ["e=1,6×10^-19кл", "e=2,9×10^-20кл", "e=3,0×10^12кл", "e=1,1×10^10кл", "Барлық жауабы дұрыс"],
+    answer: 0
+  },
+  {
+    text: "Заттың сұйық күйден газ күйіне айналу процесі ... .",
+    options: ["булану", "конденсация", "кристализация", "диффузия", "Дұрыс жауабы жоқ"],
+    answer: 0
+  },
+  {
+    text: "Будың қанша түрі бар?",
+    options: ["2", "3", "4", "5", "1"],
+    answer: 0
+  },
+  {
+    text: "Бір миллиметр куб ауа көлемінде болатын су буының мөлшерін қалай атайды ?",
+    options: ["Абсолюттік ылғалдылық", "Салыстырмалы ылғалдылығы", "Конденсация процесі", "Қанықпаған бу", "Қаныққан бу"],
+    answer: 0
+  },
+  {
+    text: "Өз сұйығымен динамикалық тепетендікте болатын бу ,,,",
+    options: ["Қаныққан бу", "Қанықпаған бу", "Абсолюттік ылғалдылық", "Салыстырмалы ылғалдылық", "Динамикалық бу"],
+    answer: 0
+  },
+  {
+    text: "Атмосфералық ауадағы су буы қаныққан күйге айналатын температураны қалай атайды?",
+    options: ["Шық нүкте", "Шық үтір", "Тақ нүкте", "Жұп нүкте", "Нүкте"],
+    answer: 0
+  },
+  {
+    text: "Ауаның ылғалдылығын анықтайтын құрал қалай аталады?",
+    options: ["Гигрометр", "Термометр", "Танометр", "Амперметр", "Дұрыс жауабы жоқ"],
+    answer: 0
+  },
+  {
+    text: "Радиоактивті кобальттің жартылай ыдырау периоды 72 тәулік. Массасы 4 г кобальттің 216 тәулікте ыдырайтын бөлігі:",
+    options: ["3,5 г.", "4,5г", "9,8", "3,6", "6,8"],
+    answer: 0
+  },
+  {
+    text: "Ядролық реакциялар қазіргі кездегі теориясынынның негізін кім қалаған?",
+    options: ["Н.Бор", "Содди", "Беккерель", "Гейзенбер?", "Томсон"],
+    answer: 0
+  },
+  {
+    text: "Радиоактивті ыдырау заңын кім ашты?",
+    options: ["Резерфорд", "Кюри.П", "Содди", "Уилер", "Г.Галилей"],
+    answer: 0
+  },
+  {
+    text: "Протонның нейтронға өздігінен айналу нәтижесінде, атом ядросында жүретін реакция:",
+    options: ["Позитронды β- ыдырау.", "Изомерлену", "Алмасу", "Орын басу", "Позигронды"],
+    answer: 0
+  },
+  {
+    text: "Ядроны нейтрондармен атқылағанда байқалатын құбылыс?",
+    options: ["Радиактивті ыдырау", "Ядро бөлінуі", "Термореакция", "Позитронды", "Ыдырау"],
+    answer: 0
+  },
+  {
+    text: "Кедергіні реттеуге арналған құрал.",
+    options: ["реостат", "теристор", "диод", "транзистор", "Электр тоғы"],
+    answer: 0
+  },
+  {
+    text: "15 секундта өткізгіштің көлденең қимасы арқылы 120кл электр заряды өтеді.Тізбектегі ток күшін табыңыз.",
+    options: ["8А", "1,8 К А", "8 Дж", "18 А", "8 А"],
+    answer: 0
+  },
+  {
+    text: "Кернеудің өлшем бірлігі.",
+    options: ["Вольт", "Ватт", "ом", "Джоуль", "Ампер"],
+    answer: 0
+  },
+  {
+    text: "Ток күшінің өлшем бірлігі.",
+    options: ["Ампер", "Вольт", "Ватт", "Ом", "Дж"],
+    answer: 0
+  },
+  {
+    text: "100 В  кернеуге және 0,5 А ток күшіне есептелген электр шамының қуатын анықта.",
+    options: ["50 Вт", "0,005 Вт", "500Вт", "5 квт", "0,05Вт"],
+    answer: 0
+  },
+  {
+    text: "Өткізгіштер нелердің көп болатынымен ерекшеленеді?",
+    options: ["Электрондар н/е иондар", "Зарядтар н/е атомдар", "Иондар н/е зарядтар", "Барлығы дұрыс", "Атомдар н/е иондар"],
+    answer: 0
+  },
+  {
+    text: "Өткізгіштердің ішінде заряд тасымалдаушы бөлшектер қандай түрде қозғалып жүреді?",
+    options: ["Хаосты", "Параллель", "Бір - біріне араласпай", "Ешқайсы дұрыс емеc", "Потенциалды"],
+    answer: 0
+  },
+  {
+    text: "Өткізгіш ішіндегі заряд тасымалдаушылар шамамен қанша?",
+    options: ["1 см 3 металла", "4 см 3 металла", "7 см 6 металла", "3 см 8 металла", "8см 5 металла"],
+    answer: 0
+  },
+  {
+    text: "Өткізгіш ішінде қанша еркін электрондар бар?",
+    options: ["1022", "856", "1050", "701", "875"],
+    answer: 0
+  },
+  {
+    text: "Бір біріне тығыз жанасқан екі бөліктен тұратын метелл өткізгіш сыртқы қандай электр өрісінде орналасқан?",
+    options: ["E", "A", "B", "C", "Е"],
+    answer: 0
+  },
+  {
+    text: "Potential дұрыс терминін тап?",
+    options: ["Потенциал", "Қатынас", "Консервативті", "Патенциалдар айырымы", "Айнымалы"],
+    answer: 0
+  },
+  {
+    text: "Потенциал қандай шама?",
+    options: ["Скаляр", "Параллель", "Тізбекті", "Физикалық", "Ауыстырмалы"],
+    answer: 0
+  },
+  {
+    text: "Оң зарядтың потенциалы қандай жағдайда кемиді?",
+    options: ["Зарядтан алыстаған кезде", "Дұрыс жауабы жоқ", "Зарядқа жақындағанда", "Заряд тұрақты орында тұрғанда", "Заряд ортасында"],
+    answer: 0
+  },
+  {
+    text: "Егер өрісте көп заряд туғыса заряд тудыратын потенциалдардың қандай қосындысына тең",
+    options: ["Алгебралық", "Физикалық", "Химиялық", "Барлығы дұрыс", "Геометриялық"],
+    answer: 0
+  },
+  {
+    text: "Салыстырмалылық теориясының постулаттарын ең алғаш кім ойлап тапты?",
+    options: ["А.Эйнштейін", "В.Вейгель", "И.Кеплер", "Дұрыс жауап жоқ", "И.Нютон"],
+    answer: 0
+  },
+  {
+    text: "Альберт Эйнштейн Салыстырмалылық негізіне  қандай екі постулат ойлап тапты?",
+    options: ["1.Салыстырмалылық принцип", "1.Физикалық процесс", "1.Бақылаушының жылдамдығы", "Дұрыс жауап жоқ", "Физикалық жүйе"],
+    answer: 0
+  },
+  {
+    text: "Бөлшектің тыныштық энергиясының формуласы?",
+    options: ["E=mc2", "q=I×t", "u=IR", "Дұрыс жауап жоқ", "V=U*T"],
+    answer: 0
+  },
+  {
+    text: "ХБЖ-де тыныштықтағы дене энергиясының өлшем бірлігі",
+    options: ["Дж", "Дж/кг×с", "Дж/м3", "Дұрыс жауап жоқ", "Дж/см"],
+    answer: 0
+  },
+  {
+    text: "Тыныштықтағы массасы жоқ бөлшек",
+    options: ["Фотон", "Электрон", "нейтрон", "Дұрыс жауап жоқ", "Протон"],
+    answer: 0
+  },
+  {
+    text: "Электр тізбегіндегі кернеудің токқа қатынасын қандай физикалық шама деп аталады?",
+    options: ["Кедергі", "Тоқ күші", "Кернеу", "Қуат", "Күш"],
+    answer: 0
+  },
+  {
+    text: "Толық тізбек үшін Ом заңы бойынша қалай өрнектеледі?",
+    options: ["I=/R+r.", "Q=I2 RT.", "R=I/U. D. I=U/R.", "R=U/I", "R=I/U"],
+    answer: 0
+  },
+  {
+    text: "Ом заңы бойынша тоқ күші қалай өрнектеледі?",
+    options: ["I = U/R", "I = UR", "I=U+R", "I=U-R", "I=R-U"],
+    answer: 0
+  },
+  {
+    text: "Дене массасының жылдамдық векторына көбейтіндісіне тең болатын физикалық шама",
+    options: ["Дене импульсі.", "Кинетикалық энергия.", "Күш импульсі.", "Жұмыс.", "Потенциалдық энергия ."],
+    answer: 0
+  },
+  {
+    text: "Гитарада ойнағанда, оның шектерінде байқалатын деформация",
+    options: ["Серпінді деформация.", "Периодтық деформация.", "Пластикалық деформация.", "Аққыштық  деформация", "Гармониялық деформация."],
+    answer: 0
+  },
+  {
+    text: "Дене деформацияланғанда пайда болатын серпімділік күші",
+    options: ["Дененің ұзаруына пропорционал және дене бөлшектерінің деформация кезінде орын ауыстыру бағытына қарама-қарсы бағытталған", "Денеге түсірілген барлық күштердің геометриялық қосындысына тең", "Денелердің массаларының көбейтіндісіне тура пропорционал, ал ара қашықтығының  квадратына кері пропорционал", "Дененің массасы мен оған сол күш беретін үдеудің көбейтіндісіне тең", "Модулі жағынан бір денеге оның екініші бір денемен жанасу бетіне параллель түсірілген күшке тең, бағыты жағынан оған қарама-қарсы"],
+    answer: 0
+  },
+  {
+    text: "Айнымалы электр тогы",
+    options: ["Еріксіз электромагниттік тербеліс.", "Механикалық тербеліс.", "Өшетін тербеліс.", "Еркін тербеліс.", "Гармониялық тербеліс."],
+    answer: 0
+  },
+  {
+    text: "Альфа-сәулесі дегеніміз:",
+    options: ["Гелий атомы ядроларының ағыны)", "Нейтрондар ағыны.", "Фотондар ағыны.", "Электрондар ағыны.", "Протондар ағыны."],
+    answer: 0
+  },
+  {
+    text: "Протон мен электронның зарядтары:",
+    options: ["Шамалары жөнінен тең, таңбалары қарама-қарсы.", "Нөлге тең.", "Атом массасына жуық санға тең.", "Өзара тең.", "Қатынасы 12-ге тең."],
+    answer: 0
+  },
+  {
+    text: "Дұрыс емес тұжырымды табыңыз. Электрқозғаушы күш:",
+    options: ["электромагниттік әсерлесудің интенсивтілігін сипаттайды.", "бөгде күштердің әсерін сипаттайды.", "ток көзінің ішінде бірлік зарядтың орнын ауыстыруда бөгде күштердің атқарған жұмысын көрсетеді.", "СИ жүйесінде вольтпен (1 B = 1 . өлшенеді.", "ток көзінің сипаттамасы болып табылады"],
+    answer: 0
+  },
+  {
+    text: "Магнит өрісінің көзі:",
+    options: ["Қозғалыстағыэлектрзарядтары.", "Электрзарядтары.", "Магнит зарядтары.", "Магнитөрісініңкөзіболмайды.", "Тогыбарпараллельөткізгіштер."],
+    answer: 0
+  },
+  {
+    text: "Дененің импульсі немесе қозғалыс мөлшері дегеніміз",
+    options: ["Дене массасының жылдамдығына көбейтіндісі", "Дене массасының жылдамдығына қатынасы", "Денеге әсер ететін күштің әсер ету уақытына көбейтіндісі", "Денеге әсер ететін күштің жылдамдығына көбейтіндісі", "Денеге әсер ететін күштің уақытқа қатынасы"],
+    answer: 0
+  },
+  {
+    text: "Зат мөлшерінің дұрыс анықтамасы:",
+    options: ["Заттың массасының оның молярлық массасына қатынасы.", "Берілген заттың бір молекуласының массасы.", "Берілген заттың барлық молекулаларының массасы.", "Бір мольдің мөлшерінде алынған заттың массасы.", "Молекула массасын Авогадро тұрақтысына көбейткенге тең."],
+    answer: 0
+  },
+  {
+    text: "Төменде келтірілген процестердің ішкі энергиясы өзгермейтінін анықтаңыз",
+    options: ["Изотермиялық.", "Изобаралық.", "Жылу алмасусыз булану.", "Адиабаталық.", "Изохоралық."],
+    answer: 0
+  },
+  {
+    text: "Параллель екі өткізгіш арқылы ток қарама-қарсы бағытта жүргенде, олар өзара",
+    options: ["тебіледі.", "алғашындатартылады, содан соңтебіледі.", "тартылады.", "Кулон күшінің әсерінен айналады.", "бір жаққа қарай айналады."],
+    answer: 0
+  },
+  {
+    text: "Дененің потенциалдық энергиясы дегеніміз",
+    options: ["Дененің басқа денелермен әсерлесу энергиясы", "Дененің ішкі энергиясы", "Дене массасының жартысы мен жылдамдығының көбейтіндісі.", "Дененің қозғалыс энергиясы", "Дененің тыныштық энергиясы"],
+    answer: 0
+  },
+  {
+    text: "Кедергінің халықаралық бірліктер жүйесіндегі өлшем бірлігі",
+    options: ["Ом", "Джоуль", "Вольт", "Генри", "Ампер"],
+    answer: 0
+  },
+  {
+    text: "Бір қалыпты түзу сызықты қозғалыс кезінде …",
+    options: ["жылдамдық тұрақты.", "үдеу тұрақты.", "күш әсер етпейді.", "дененің орын ауыстыруы өзгермейді.", "дененің жүріп өткен жолы өзгермейді."],
+    answer: 0
+  },
+  {
+    text: "β – сәулесі дегеніміз:",
+    options: ["Электрондар ағыны.", "Гелий атомы ядроларының ағыны.", "Протондар ағыны.", "Нейтрондар ағыны.", "Фотондар ағыны."],
+    answer: 0
+  },
+  {
+    text: "Егер молекулалардың қозғалыс жылдамдығын 2 есе арттырса, онда газ қысымы",
+    options: ["4 есе артады.", "2 есе артады.", "2 есе кемиді.", "өзгермейді.", "4 есе кемиді."],
+    answer: 0
+  },
+  {
+    text: "Алғаш рет астрономиялық тәсілмен жарыќ жылдамдығын өлшеген ғалым:",
+    options: ["О. Ремер", "И. Физо.", "Х. Гюгенс.", "Г.Герц.", "А.С Попов."],
+    answer: 0
+  },
+  {
+    text: "Вакуумдағы электр тогын тасымалдаушы бөлшектер:",
+    options: ["тек электрондар.", "оң және теріс иондар.", "электрондар мен протондар және иондар.", "электрондар және протондар.", "электрондар, оң және теріс иондар."],
+    answer: 0
+  },
+  {
+    text: "Идеал газдың ішкі энергиясы тәуелді физикалық шама",
+    options: ["газдың температурасына.", "газдың көлеміне.", "газдың қысымына.", "газдың массасына.", "газдың массасы мен қысымы."],
+    answer: 0
+  },
+  {
+    text: "Зарядталған бөлшектің біртекті магнит өрісіндегі қозғалысы",
+    options: ["Тұрақты центрге тартқыш үдеумен.", "Тыныштықта болады.", "Түзу сызықты және бір қалыпты үдемелі.", "Түзу сызықты және бір қалыпты.", "Қисық сызықты және бір қалыпты үдемелі."],
+    answer: 0
+  },
+  {
+    text: "Электолиттерге Ом заңын қолдануға бола ма?",
+    options: ["Болады", "Үлкен ток үшін болады.", "Аз ток үшін болады.", "Болмайды.", "Үлкен ток үшін болады, аз ток үшін болмайды."],
+    answer: 0
+  },
+  {
+    text: "Термодинамиканың бірінші заңы -",
+    options: ["Энергияныңсақталузаңы.", "Масса мен энергияның өзара байланыс заңы.", "Энергияның сақталу заңы.", "Ньютонның бірінші заңы.", "Импульстың сақталу заңы."],
+    answer: 0
+  },
+  {
+    text: "Электрон мен нейтронның заряд таңбалары",
+    options: ["электрон — теріс, нейтрон бейтарап", "электрон — оң, нейтрон — теріс.", "электрон және нейтрон — оң.", "электрон және нейтрон — теріс", "электрон — теріс, нейтрон — оң."],
+    answer: 0
+  },
+  {
+    text: "Күш әсер еткендегі дененің қозғалысы",
+    options: ["үдемелі.", "бірқалыпты.", "айналмалы.", "жылдамдықпен, баяу.", "жылдамдығы өзгеріссіз, тез."],
+    answer: 0
+  },
+  {
+    text: "5,4·107Дж жылу мөлшері бөліну үшін жағатын спирттің массасы (gк= 26 МДж/кг)",
+    options: ["≈ 2 кг", "≈ 0,5 кг", "≈ 140·1013 кг.", "≈ 20 кг", "≈ 25 кг"],
+    answer: 0
+  },
+  {
+    text: "Материиялық нүкте дегеніміз не?",
+    options: ["қарастырылып отырған жағдайда өлшемдерін ескеруге болатын дене", "қарастырылып отырған жағдайда өлшемдерін ескеруге болмайтын дене", "Бірқалыпты дене", "санак жүйесінің қозғалысындағы дене", "дұрыс жауабы жоқ."],
+    answer: 0
+  },
+  {
+    text: "Кинетика грек тілінен калай аударылғандағы мағынасы?",
+    options: ["қозғалысқа келтіруші", "сұйықтық", "бақылау және бағалау", "ауадағы ылғалдылық", "ылғал."],
+    answer: 0
+  },
+  {
+    text: "Күш моменті ұғымы...",
+    options: ["Айналу осі бар денелердің тепе-теңдік шартын анықтау", "Айналу осі бар денелердің қозғалысын анықтау", "Айналу осі бар денелердің графигін анықтау", "Айналу осі бар денелердің бағытын анықтау", "дұрыс жауабы жоқ"],
+    answer: 0
+  },
+  {
+    text: "Күш моментінің формуласы",
+    options: ["М=f•d", "M=m•g", "M=km", "M=em"],
+    answer: 0
+  },
+  {
+    text: "Күш моментіне жалпылама көрініс берген кім",
+    options: ["|| Вариньон", "Роберт Гук", "Никола Тесла", "Менделеев", "Архимед"],
+    answer: 0
+  },
+  {
+    text: "Күш моменті қандай шама?",
+    options: ["векторлық шама", "скаляр шама", "ауырлық", "жылдамдық", "дұрыс жауабы жоқ"],
+    answer: 0
+  },
+  {
+    text: "Тең иінді таразы тепе-теңдік күйде болады...",
+    options: ["Егер кір тастарының массасы өлшенетін дененің массасына тең болса", "Егер кір тастарының массасы өлшенетін дененің массасынан ауыр болса", "Егер кір тастарының массасы өлшенетін дененің массасынан кем болса", "Егер кір тастарының массасы өлшенетін дененің массасынан жеңіл болса", "дұрыс жауабы жоқ"],
+    answer: 0
+  },
+  {
+    text: "Күш импульсінің ХБЖ-сы қандай болады?",
+    options: ["(Н.с )", "(кг •м/с )", "(km,m)", "(f1+f2)", "(кг •м/с )/2"],
+    answer: 0
+  },
+  {
+    text: "Атом массасының қанша пайызы атом ядросында шоғырланған?",
+    options: ["99,95%", "1%", "10,1%", "21,98%", "22, 1%"],
+    answer: 0
+  },
+  {
+    text: "Дене қозғалысын тоқтатқанда импульс неге ұшырайды",
+    options: ["ол нөлге теңеседі", "ол артады", "ол өзгермейді", "ол азаяды, бірақ ешқашан", "ол кемиді"],
+    answer: 0
+  },
+  {
+    text: "Күш импульсі дегеніміз не ?",
+    options: ["аз уақытта әрекеттенетін күштің сипаттамасы, ол күштің әрекеттену уақытының көбейтіндісіне тең.", "импульсі векторының бағыты жылдамдық бағытымен сәйкес келеді.", "қозгалыстағы денені оның массасына да, жылдамдығына да байланысты болатын қандай да бір шамамен сипаттауға болады деген қорытындыға әкеледі", "ұшып келе жатқан теннис добы адамға қатты тисе де, адам оның әсерін ауырсынбайды, ал қатты тебілген футбол добының кездейсоқ тиіп кетуінен әркім-ақ сақтанады", "барлық жауабы дұрыс."],
+    answer: 0
+  },
+  {
+    text: "Массасы 200г доп, 5м/с жылдамдықпен ұшады. Импульсі қанша?",
+    options: ["1 кг*м/с", "0,6 кг*м/с", "14 кг*м/с", "15 кг*м/с", "дұрыс жауабы жоқ"],
+    answer: 0
+  },
+  {
+    text: "Денелердің өзара әрекеттесуін сипаттайтын физикалық шама",
+    options: ["күш", "энергия", "тоқ", "қысым", "масса"],
+    answer: 0
+  },
+  {
+    text: "Үйкеліс күші —",
+    options: ["дененің тіреу бетімен сырғанаған кезде әсер ететін күш", "дене түйіршіктерінің орын ауыстыруына қарама-қарсы бағытталған күш", "денеге әсер ететін күш жүйелерінің әсеріне тең эквивалентті күш", "денелердің Жерге тартылу күші", "барлық  жауабы дұрыс"],
+    answer: 0
+  },
+  {
+    text: "Үйкеліс күшінің түрлері:",
+    options: ["Сырғанау", "Домалау", "Тыныштық", "Барлық жауап дұрыс", "кедергі"],
+    answer: 0
+  },
+  {
+    text: "Үйкеліс күшінің формуласы:",
+    options: ["F=μN", "F=mg", "|F| = kΔl", "F=mgV", "F| = kΔl/2"],
+    answer: 0
+  },
+  {
+    text: "Үйкеліс күші неге тәуелді емес?",
+    options: ["Бет ауданына", "Үйкелетін беттердің аудандарына", "Жанасатын беттердің өңделуіне", "Дененің массасына", "барлық жауабы дұрыс"],
+    answer: 0
+  },
+  {
+    text: "Өткізгіш қандай жағдайда қызады?",
+    options: ["Өткізгіш бойымен тоқ өткенде", "Қызбайды", "Ток күші жойылғанда", "Жылу мөлшері аз болған жағдайда", "Жылу мөлшері аса көп болған жағдайда"],
+    answer: 0
+  },
+  {
+    text: "Джоуль-Ленц заңы формуласы?",
+    options: ["Q=I2*R*t", "Q=I*T", "Q=R", "Q=Rt*I12", "дұрыс жауабы жоқ."],
+    answer: 0
+  },
+  {
+    text: "Токтың қуатын өлшеуге арналған құрал?",
+    options: ["Ваттметр", "Барометр", "Термометр", "Гигрометр", "Психрометр"],
+    answer: 0
+  },
+  {
+    text: "Джоуль-Ленц заңын ашқан кім?",
+    options: ["Дж. Джоуль Э. Х. Ленц", "Э. Х. Ленц Иссак Нюьтон", "Иссак Нюьтон Э. Х. Ленц", "Б. Паскаль Э. Х. Ленц", "Архимед Иссак Нюьтон"],
+    answer: 0
+  },
+  {
+    text: "Уақыт бойынша өзгермейтін ток қандай ток деп аталады",
+    options: ["Тұрақты ток", "Қозғалыссыз ток", "Өзгеріссіз ток", "Электр тогы", "айнымалы ток"],
+    answer: 0
+  },
+  {
+    text: "Ток күші немен өлшенеді",
+    options: ["Амперметр", "Гигрометр", "Ваттметр", "Ток күшін анықтайтын құрал жоқ", "дұрыс жауабы жоқ."],
+    answer: 0
+  },
+  {
+    text: "Ток күшінің формуласы?",
+    options: ["I=∆q/∆t", "D q=I*t", "I=∆t", "Q=∆q/∆t", "формуласы жоқ."],
+    answer: 0
+  },
+  {
+    text: "Электр тізбегінің негізгі бөлігіне не жатады?",
+    options: ["Ток көзі", "Жалғағыш сымдар", "Тізбекті қосып, ажырататын элементтер", "Ток тұтынушылар", "катушка"],
+    answer: 0
+  },
+  {
+    text: "Электр зарядының неше түрі бар?",
+    options: ["2түрі бар", "1", "Жоқ", "4 түрі бар", "3 түрі бар"],
+    answer: 0
+  },
+  {
+    text: "Ток күшін вольтметрмен өлшейді",
+    options: ["Жоқ", "Ия", "Ток күшін өлшейтін құрал жоқ", "Барометр", "гигрометр"],
+    answer: 0
+  },
+  {
+    text: "Сутегі атомының қорытқы заряды қаншаға тең.",
+    options: ["+1 – 1 = 0.", "-1+2=1", "2+2=4", "1+1=2", "0"],
+    answer: 0
+  },
+  {
+    text: "Атом массасының қанша пайызы атом ядросында шоғырланған.",
+    options: ["99,95%", "1%", "10,1%", "21,98%", "002%"],
+    answer: 0
+  },
+];
+
+
+const mathQuestions = questions.map((q, i) => ({ ...q, num: i + 1 }));
+
+let current = 0;
+let selected = Array(questions.length).fill(null);
+
+const variantsEl  = document.getElementById('variants');
+const questionTextEl = document.getElementById('questionText');
+const rightListEl = document.getElementById('rightList');
+const pageCountEl = document.getElementById('pageCount');
+const prevBtn     = document.getElementById('prevBtn');
+const nextBtn     = document.getElementById('nextBtn');
+const timerEl     = document.getElementById('timer');
+const greenSquare = document.getElementById('greenSquare');
+const testPage    = document.getElementById('testPage');
+const mathPage    = document.getElementById('mathPage');
+
+// ============ PAGE SWITCHING ============
+function showMathPage(){
+  testPage.style.display  = 'none';
+  mathPage.style.display  = 'block';
+  renderMathQuestions('');
+}
+function showTestPage(){
+  mathPage.style.display  = 'none';
+  testPage.style.display  = 'block';
+}
+
+// ============ DRAGGABLE PAGE COUNT (hidden button) ============
+(function(){
+  const el = pageCountEl;
+  let startX = 0, startY = 0, moved = false;
+  let origX = 0, origY = 0;
+  let isDragging = false;
+  const THRESHOLD = 28; // px to reveal green square
+
+  function onDown(e){
+    isDragging = true;
+    const pt = e.touches ? e.touches[0] : e;
+    startX = pt.clientX;
+    startY = pt.clientY;
+    origX = 0; origY = 0;
+    moved = false;
+    el.style.transition = 'none';
+    document.addEventListener('mousemove', onMove);
+    document.addEventListener('mouseup',   onUp);
+    document.addEventListener('touchmove', onMove, {passive:false});
+    document.addEventListener('touchend',  onUp);
+  }
+
+  function onMove(e){
+    if(!isDragging) return;
+    if(e.cancelable) e.preventDefault();
+    const pt = e.touches ? e.touches[0] : e;
+    const dx = pt.clientX - startX;
+    const dy = pt.clientY - startY;
+    el.style.transform = `translate(${dx}px, ${dy}px)`;
+    const dist = Math.sqrt(dx*dx + dy*dy);
+    moved = dist > 5;
+    if(dist >= THRESHOLD){
+      greenSquare.classList.add('visible');
+    } else {
+      greenSquare.classList.remove('visible');
+    }
+  }
+
+  function onUp(){
+    if(!isDragging) return;
+    isDragging = false;
+    document.removeEventListener('mousemove', onMove);
+    document.removeEventListener('mouseup',   onUp);
+    document.removeEventListener('touchmove', onMove);
+    document.removeEventListener('touchend',  onUp);
+
+    // Snap back
+    el.style.transition = 'transform 0.3s ease';
+    el.style.transform  = 'translate(0,0)';
+    // keep green square visible after release if it was shown
+    // it will stay until user navigates away
+  }
+
+  el.addEventListener('mousedown',  onDown);
+  el.addEventListener('touchstart', onDown, {passive:true});
+})();
+
+// Green square click → open math page
+greenSquare.addEventListener('click', showMathPage);
+
+// Back button
+document.getElementById('backBtn').addEventListener('click', function(){
+  showTestPage();
+  // Show green square again so user can re-enter
+  greenSquare.classList.add('visible');
+});
+
+// ============ QUIZ LOGIC ============
+function renderRightList(){
+  rightListEl.innerHTML = questions.map((q, i) => {
+    const active = i === current ? 'active' : '';
+    return `<div class="row ${active}"><div class="num">${i+1}.</div><div class="ans">A B C D E</div></div>`;
+  }).join('');
+}
+
+function renderQuestion(){
+  const q = questions[current];
+  questionTextEl.textContent = q.text;
+  pageCountEl.textContent = `${current + 1} / ${50}`;
+  variantsEl.innerHTML = q.options.map((opt, idx) => {
+    const sel = selected[current] === idx ? 'selected' : '';
+    return `<div class="variant ${sel}" data-idx="${idx}"><div class="letter">${String.fromCharCode(65+idx)}</div><div class="text">${opt}</div></div>`;
+  }).join('');
+  variantsEl.querySelectorAll('.variant').forEach(el => {
+    el.addEventListener('click', () => {
+      selected[current] = Number(el.dataset.idx);
+      renderQuestion();
+      renderRightList();
+    });
+  });
+  prevBtn.disabled = current === 0;
+  nextBtn.textContent = current === questions.length - 1 ? 'Завершить\nтест' : 'Следующий\nвопрос';
+  renderRightList();
+}
+
+prevBtn.addEventListener('click', () => {
+  if (current > 0) { current--; renderQuestion(); }
+});
+
+nextBtn.addEventListener('click', () => {
+  if (current < questions.length - 1) {
+    current++;
+    renderQuestion();
+  } else {
+    openModal('Тест завершён', `<p>Демонстрационная версия. Здесь можно добавить отправку ответов и экран итогов.</p>`);
+  }
+});
+
+// timer
+let seconds = 29*60 + 58;
+setInterval(() => {
+  seconds = Math.max(0, seconds - 1);
+  const m = Math.floor(seconds / 60);
+  const s = seconds % 60;
+  timerEl.textContent = `${m}:${String(s).padStart(2,'0')}`;
+}, 1000);
+
+function openModal(title, html){
+  document.getElementById('modalContent').innerHTML = `<h2>${title}</h2>${html}`;
+  document.getElementById('modalBackdrop').style.display = 'flex';
+}
+function closeModal(){
+  document.getElementById('modalBackdrop').style.display = 'none';
+}
+document.getElementById('closeModal').addEventListener('click', closeModal);
+document.getElementById('modalBackdrop').addEventListener('click', (e)=>{
+  if(e.target.id === 'modalBackdrop') closeModal();
+});
+
+document.getElementById('openInstructions').addEventListener('click', (e)=>{
+  e.preventDefault();
+  openModal('Инструкции', `
+    <p>1. Внимательно прочитайте вопрос.</p>
+    <p>2. Выберите один вариант ответа.</p>
+    <p>3. Используйте кнопки «Предыдущий вопрос» и «Следующий вопрос» для навигации.</p>
+    <p>4. В реальной версии здесь можно показывать сохранённые ответы, время до окончания и итоговый результат.</p>
+  `);
+});
+document.getElementById('openFeedback').addEventListener('click', (e)=>{
+  e.preventDefault();
+  openModal('Обратная связь', `
+    <p>Оставьте сообщение — можно подключить отправку на почту или в Telegram.</p>
+    <form class="feedback-form" onsubmit="event.preventDefault(); alert('Сообщение отправлено (демо)');">
+      <input type="text" placeholder="Ваше имя">
+      <input type="email" placeholder="Email">
+      <textarea placeholder="Ваше сообщение"></textarea>
+      <button type="submit">Отправить</button>
+    </form>
+  `);
+});
+
+// ============ MATH PAGE RENDER ============
+const mathQList   = document.getElementById('mathQList');
+const mathSearch  = document.getElementById('mathSearch');
+const searchCount = document.getElementById('searchCount');
+
+function renderMathQuestions(query){
+  const q = query.trim().toLowerCase();
+  const filtered = q
+    ? mathQuestions.filter(item =>
+        item.text.toLowerCase().includes(q) ||
+        item.options.some(o => o.toLowerCase().includes(q)) ||
+        String(item.num).includes(q)
+      )
+    : mathQuestions;
+
+  searchCount.textContent = q
+    ? `Найдено: ${filtered.length} из ${mathQuestions.length}`
+    : `Всего вопросов: ${mathQuestions.length}`;
+
+  if(filtered.length === 0){
+    mathQList.innerHTML = `<div class="no-results">Ничего не найдено по запросу «${query}»</div>`;
+    return;
+  }
+
+  mathQList.innerHTML = filtered.map(item => {
+    const optHtml = item.options
+      .map((o, i) => `<div class="math-opt"><span class="opt-letter">${String.fromCharCode(65+i)})</span><span>${o}</span></div>`)
+      .join('');
+    return `
+      <div class="math-q-card">
+        <div class="math-q-num">Сұрақ / Вопрос ${item.num}</div>
+        <div class="math-q-text">${item.text}</div>
+        <div class="math-opts">${optHtml}</div>
+      </div>`;
+  }).join('');
+}
+
+mathSearch.addEventListener('input', function(){
+  renderMathQuestions(this.value);
+});
+
+renderQuestion();
+</script>
+</body>
+</html>
